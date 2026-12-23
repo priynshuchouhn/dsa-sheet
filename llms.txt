@@ -1,0 +1,31 @@
+# DSA Pattern Sheet
+
+> Free DSA pattern sheet: 620 LeetCode questions grouped under 127 patterns and 16 data structures, with LeetCode sync, spaced revision and streaks.
+
+- URL: https://priynshuchouhn.github.io/dsa-sheet/
+- Author: Priyanshu Chouhan
+- Free to use, no sign-up. Progress is saved in the visitor's browser.
+
+## Data structures and their patterns
+
+- [Array](https://priynshuchouhn.github.io/dsa-sheet/): Opposite ends (left + right), Same direction (fast & slow pointers), Partition / Dutch flag, Fixed Size, Variable Size - Expand-Shrink, Variable Size - Monotonic Window, Prefix Sum, Prefix XOR, 2D Prefix, Max subarray sum (Kadane's), Max product subarray, Subarray with given XOR / sum, On index, On answer
+- [String](https://priynshuchouhn.github.io/dsa-sheet/): Longest substring without repeat, Minimum window substring, Anagram / permutation in string, Palindrome check, Reverse words / characters, String compression, KMP (failure function), Rabin-Karp (rolling hash), Z-algorithm
+- [Hash Map](https://priynshuchouhn.github.io/dsa-sheet/): Frequency Based, Lookup Based, Set Based, Index Mapping, Grouping Pattern
+- [Stack](https://priynshuchouhn.github.io/dsa-sheet/): Increasing, Decreasing, Next Greater, Next Smaller, Previous Variants, Range / Span, min/Max Stack, Expression Handling, Histogram Pattern
+- [Queue / Deque](https://priynshuchouhn.github.io/dsa-sheet/): FIFO Processing, Level-wise Processing, Circular Queue Pattern, Deque Based
+- [Linked List](https://priynshuchouhn.github.io/dsa-sheet/): Fast-Slow, Cycle Detection, Finding Middle, Full Reverse, Partial (k-group), Merge Lists
+- [Trees](https://priynshuchouhn.github.io/dsa-sheet/): DFS (Pre / In / Post order), BFS (Level Order / zigzag / right side view), Top Down approach, Bottom Up approach, Max path sum, Diameter / Height / depth, BST (Binary Search Tree)
+- [Recursion](https://priynshuchouhn.github.io/dsa-sheet/): Decision Tree, Choose-Explore-Unchoose, Subsets (power set), Permutations / Combinations (nCr), Word search on grid, Palindrome partitioning, Pruning / State Tracking, Merge sort pattern, Quick select (Kth largest), Count inversions
+- [Heap](https://priynshuchouhn.github.io/dsa-sheet/): Top K / Kth Element / k closest points, Task scheduler, Meeting rooms, Reorganize string, Huffman encoding, K-way Merge
+- [Graphs](https://priynshuchouhn.github.io/dsa-sheet/): BFS, DFS, Directed, Undirected, Topological Sort (BFS / DFS), Kahn's algorithm (BFS in-degree), DFS-based topo sort, Dijkstra, Bellman-Ford, Floyd-Warshall (all pairs), Kruskal, Prims, Union-Find (DSU) / Detect cycle in undirected, Bipartite / Multi-source BFS / 0-1 BFS
+- [Trie](https://priynshuchouhn.github.io/dsa-sheet/): Insert/Search, Prefix Match, Bitwise Trie
+- [Dynamic Programming](https://priynshuchouhn.github.io/dsa-sheet/): 1D, 2D, Linear DP, Grid DP, Decision DP, Knapsack, Sequence DP, Partition DP, Interval DP, Bitmask DP, Digit DP, DP on Trees, Memoization, Tabulation
+- [Greedy](https://priynshuchouhn.github.io/dsa-sheet/): Activity Selection, Non-overlapping Intervals, Minimum Removals, Deadline Based Scheduling, Profit Based Selection, Minimum Platforms / Rooms, Meeting Rooms, Jump Game Pattern, Huffman / Merge Cost
+- [Bit Manipulation](https://priynshuchouhn.github.io/dsa-sheet/): XOR Pattern, Bit Masking, Subset via Bits, Bit Checks, Prefix XOR
+- [Sorting Algorithms](https://priynshuchouhn.github.io/dsa-sheet/): Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, Heap Sort, Counting Sort, Radix Sort, Bucket Sort
+- [Range Structures](https://priynshuchouhn.github.io/dsa-sheet/): Range Query, Lazy Propagation, Prefix Query
+
+## Related pages
+
+- [DSA Quick Revision](https://priynshuchouhn.github.io/dsa-quick-revision/): Interactive DSA quick revision guide: 20 topics from arrays to dynamic programming with Java code, Big-O tables, flashcards, quizzes and LeetCode practice.
+- [DSA Pattern Recognition – Mind Map](https://priynshuchouhn.github.io/dsa-pattern-mindmap/): DSA pattern recognition mind map: read the cue in a question and pick the right pattern. 16 topics with flashcards, a quiz and LeetCode practice questions.
