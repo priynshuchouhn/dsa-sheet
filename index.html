@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;650;750&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
+  @property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
   :root {
     color-scheme: light;
     --paper: #ffffff; --wash: #eef3fb; --line: #d3dcea; --ink: #14203a; --soft: #52607a;
@@ -76,6 +77,55 @@
   .lvl i::after { content: ""; display: block; height: 100%; width: var(--w, 0%); border-radius: 7px; background: var(--k); transition: width .5s cubic-bezier(.2,.8,.3,1); }
   .hero .acts { display: flex; flex-direction: column; gap: 8px; }
   .hero .acts small { color: var(--soft); font-size: 12px; text-align: center; }
+  .link { padding: 0; border: 0; background: none; color: var(--blue); font-weight: 650; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+  .btn.sm { padding: 4px 11px; font-size: 12.5px; }
+  .btn.good { border-color: var(--easy); color: var(--easy); font-weight: 650; }
+
+  /* ---------- daily goal, streak, heatmap ---------- */
+  .card { margin-top: 12px; padding: 16px 22px; border-radius: 18px; background: var(--paper); border: 1.5px solid var(--line); }
+  .card h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15.5px; font-weight: 750; }
+  .card > p { margin: 6px 0 0; color: var(--soft); font-size: 13.5px; }
+  .count { font: 700 11.5px var(--mono); padding: 1px 9px; border-radius: 999px; background: var(--wash); color: var(--soft); }
+  .count.hot { background: var(--hard); color: var(--paper); }
+  .stats { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+  .today { flex: 1 1 220px; }
+  .goal { font-size: 13px; color: var(--soft); }
+  .goal select { margin-left: 6px; padding: 5px 8px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--wash); font-weight: 650; }
+  .stat { text-align: center; line-height: 1.15; }
+  .stat b { display: block; font: 750 20px var(--sans); }
+  .stat small { color: var(--soft); font-size: 11.5px; }
+  .stat.fire b::before { content: "🔥 "; font-size: 15px; }
+  .heat-wrap { margin-top: 16px; overflow-x: auto; scrollbar-width: thin; padding: 2px 2px 4px; }
+  .months { display: grid; grid-template-columns: repeat(53, 11px); gap: 3px; width: max-content; height: 15px; font: 500 10px var(--mono); color: var(--soft); }
+  .months span { white-space: nowrap; }
+  .heat { display: grid; grid-template-rows: repeat(7, 11px); grid-auto-flow: column; grid-auto-columns: 11px; gap: 3px; width: max-content; }
+  .heat i, .legend i { border-radius: 3px; background: var(--line); }
+  .heat .l1, .legend .l1 { background: color-mix(in srgb, var(--easy) 30%, var(--line)); }
+  .heat .l2, .legend .l2 { background: color-mix(in srgb, var(--easy) 55%, var(--line)); }
+  .heat .l3, .legend .l3 { background: color-mix(in srgb, var(--easy) 80%, var(--line)); }
+  .heat .l4, .legend .l4 { background: var(--easy); }
+  .heat .now { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; color: var(--soft); font-size: 11.5px; }
+  .legend i { width: 11px; height: 11px; }
+
+  /* ---------- due today, guess the pattern ---------- */
+  .deck { --c: var(--blue); margin-top: 12px; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--paper); }
+  .deck .row:first-child { border-top: 0; }
+  .deck:empty { display: none; }
+  .more { margin-top: 10px; }
+  .g-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 18px 2px 0; }
+  .g-head div { flex: 1 1 260px; } .g-head h2 { margin: 0; font-size: 17px; font-weight: 750; } .g-head p { margin: 2px 0 0; color: var(--soft); font-size: 13.5px; }
+  #g-list .row { flex-wrap: wrap; }
+  .reveal { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 2px 0 2px 30px; font-size: 13.5px; color: var(--soft); }
+  .reveal b { color: var(--ink); font-weight: 750; }
+  .reveal .way { flex: 1 1 100%; }
+  body.guess #list, body.guess .tip, body.guess #empty, body.guess #pick { display: none !important; }
+  .lk { font-size: 12px; font-weight: 650; color: var(--blue); text-decoration: none; white-space: nowrap; }
+  .lk:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .lks { display: inline-flex; gap: 12px; margin-left: 6px; }
+  .toast { position: fixed; left: 50%; bottom: 22px; translate: -50% 0; z-index: 20; width: max-content; max-width: min(540px, calc(100vw - 24px)); margin: 0; padding: 12px 16px;
+           border-radius: 14px; background: var(--ink); color: var(--paper); font-size: 13.5px; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+  .toast.bad { background: var(--hard); }
   .tip { margin: 16px 2px 12px; color: var(--soft); font-size: 13.5px; }
   #empty { margin: 30px 2px; color: var(--soft); font-size: 15px; }
 
@@ -113,13 +163,15 @@
   .d.H { color: var(--hard); background: color-mix(in srgb, var(--hard) 14%, var(--paper)); }
   .tag { color: var(--soft); background: var(--wash); }
   .tag.lc { color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--paper)); }
-  .row:not(.synced) .tag.lc { display: none; }
+  .tag.due { color: var(--paper); background: var(--hard); }
+  .row:not(.synced) .tag.lc, .row:not(.due) .tag.due { display: none; }
   .star { flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
           font-size: 16px; line-height: 1; color: var(--line); }
   .star:hover { background: var(--wash); color: var(--medium); }
   .row.starred .star { color: #e2a400; }
   mark { background: var(--marker); color: #14203a; border-radius: 3px; padding: 0 1px; }
-  .credit { margin: 26px 0 0; text-align: center; color: var(--soft); font-size: 12.5px; }
+  .kit { margin: 26px 0 0; text-align: center; color: var(--soft); font-size: 13px; }
+  .kit a { color: var(--blue); font-weight: 650; }
 
   /* ---------- sync dialog ---------- */
   dialog { border: 0; padding: 0; border-radius: 22px; background: var(--paper); color: var(--ink);
@@ -172,6 +224,10 @@
     .row a { flex: 1 1 0; min-width: 45%; }
     .star { width: 32px; height: 32px; }
     .field { flex-wrap: wrap; } .field .btn { flex: 1; min-height: 42px; }
+    .card { padding: 14px; border-radius: 16px; } .stats { gap: 12px 18px; } .today { flex: 1 1 100%; }
+    .lks { margin-left: 0; } .pat .lks { order: 4; flex: 1 1 100%; }
+    .btn.sm { min-height: 34px; } .reveal { padding-left: 0; }
+    .toast { bottom: 14px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -197,8 +253,11 @@
     <span>Status</span>
     <button class="chip on" data-f="s" data-v="">All</button><button class="chip" data-f="s" data-v="todo">To do</button>
     <button class="chip" data-f="s" data-v="done">Solved</button><button class="chip" data-f="s" data-v="star">★ Revisit</button>
+    <button class="chip" data-f="s" data-v="due">Due</button>
     <span>Show</span>
     <button class="chip" data-f="p" data-v="free" aria-pressed="false">Free only</button>
+    <span>Practice</span>
+    <button class="chip" data-f="g" aria-pressed="false" title="Shows questions without their pattern, so you guess it first">Hide patterns</button>
   </div>
 </header>
 
@@ -213,12 +272,45 @@
     <div class="acts">
       <button class="btn primary" id="sync">⟳ Sync with LeetCode</button>
       <button class="btn" id="pick">🎲 Pick one for me</button>
-      <small id="last"></small>
+      <small><span id="last"></span> · <button class="link" id="sync-opt">Sync options</button></small>
     </div>
   </section>
-  <p class="tip">Tick a question when you solve it, or sync your LeetCode account to tick them for you. ★ marks one to revisit.</p>
+
+  <section class="card" id="act" aria-label="Daily goal and activity">
+    <div class="stats">
+      <div class="today" id="today"><div class="lvl" style="--k: var(--blue)">Today <b id="td-n"></b><i id="td-bar"></i></div></div>
+      <label class="goal">Daily goal <select id="goal" aria-label="Questions per day"></select></label>
+      <div class="stat fire" title="Days in a row with at least one question"><b id="st-cur">0</b><small>day streak</small></div>
+      <div class="stat"><b id="st-best">0</b><small>best streak</small></div>
+      <div class="stat"><b id="st-days">0</b><small>active days</small></div>
+    </div>
+    <div class="heat-wrap" id="heat-wrap">
+      <div class="months" id="months" aria-hidden="true"></div>
+      <div class="heat" id="heat" role="img" aria-label="Questions per day over the last year"></div>
+    </div>
+    <div class="legend">Less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More <span>· the darkest two mean you hit your goal</span></div>
+  </section>
+
+  <section class="card" id="due" aria-label="Due for revision">
+    <h2>Due for revision <span class="count" id="due-n">0</span></h2>
+    <p id="due-note"></p>
+    <div class="deck" id="due-list"></div>
+    <button class="btn sm more" id="due-more" hidden></button>
+  </section>
+
+  <p class="tip">Tick a question when you solve it and it returns for revision after 3, 7 and 21 days. ★ marks one to revisit any time.</p>
   <div id="list"></div>
   <p id="empty" hidden>Nothing matches those filters. Clear the search or pick “All”.</p>
+  <section id="guess" hidden>
+    <div class="g-head">
+      <div><h2>Guess the pattern</h2><p id="g-note"></p></div>
+      <span class="count" id="g-score" hidden></span>
+      <button class="btn" id="g-new">Shuffle</button>
+    </div>
+    <div class="deck" id="g-list"></div>
+  </section>
+  <p class="kit">Part of one kit: <a id="k-map" target="_blank" rel="noopener">Pattern mind map</a> to learn how to spot a pattern · <a id="k-guide" target="_blank" rel="noopener">Quick revision guide</a> for the theory</p>
+  <p class="toast" id="toast" role="status" hidden></p>
 </main>
 
 <dialog id="dlg" aria-labelledby="dlg-t">
@@ -226,12 +318,13 @@
   <div class="dl-body">
     <div class="step">
       <h3>Quick sync <span>last 20 solves</span></h3>
-      <p>Enter your username. LeetCode only makes your 20 most recent accepted problems public, so use this to stay up to date after the first import.</p>
+      <p>Enter your username once. LeetCode only makes your 20 most recent accepted problems public, so use this to stay up to date after the first import.</p>
       <form class="field" id="u-form">
         <input id="user" placeholder="LeetCode username" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="LeetCode username">
         <button class="btn primary" id="u-go">Sync</button>
       </form>
       <p class="msg" id="u-msg" hidden></p>
+      <p class="fine" id="remembered" hidden>Remembered on this device, so the Sync button works in one tap. <button class="link" id="forget">Forget it</button></p>
     </div>
     <div class="step">
       <h3>Full import <span>everything you solved</span></h3>
@@ -245,13 +338,17 @@
       <div class="or">or <label class="btn">Choose a saved file<input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden></label></div>
       <p class="msg" id="f-msg" hidden></p>
     </div>
-    <p class="fine">Syncing only adds ticks. It never unticks a question you marked yourself.</p>
+    <p class="fine">Syncing only adds ticks. It never unticks a question you marked yourself. Questions from the full import are not scheduled for revision, because their solve dates are unknown.</p>
   </div>
 </dialog>
 
 <script>
 // [data structure, category, pattern, [[LC number, title, E/M/H, premium?, note], ...]] – generated from DSA_Patterns_LeetCode.xlsx
 const QUESTIONS = [["Array","Two Pointer","Opposite ends (left + right)",[[167,"Two Sum II - Input Array Is Sorted","M",0,""],[11,"Container With Most Water","M",0,""],[15,"3Sum","M",0,""],[42,"Trapping Rain Water","H",0,""],[977,"Squares of a Sorted Array","E",0,""]]],["Array","Two Pointer","Same direction (fast & slow pointers)",[[26,"Remove Duplicates from Sorted Array","E",0,""],[27,"Remove Element","E",0,""],[283,"Move Zeroes","E",0,""],[80,"Remove Duplicates from Sorted Array II","M",0,""],[287,"Find the Duplicate Number","M",0,""]]],["Array","Two Pointer","Partition / Dutch flag",[[75,"Sort Colors","M",0,""],[905,"Sort Array By Parity","E",0,""],[922,"Sort Array By Parity II","E",0,""],[2161,"Partition Array According to Given Pivot","M",0,""],[324,"Wiggle Sort II","M",0,""]]],["Array","Sliding Window","Fixed Size",[[643,"Maximum Average Subarray I","E",0,""],[1456,"Maximum Number of Vowels in a Substring of Given Length","M",0,""],[1343,"Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold","M",0,""],[2461,"Maximum Sum of Distinct Subarrays With Length K","M",0,""],[1423,"Maximum Points You Can Obtain from Cards","M",0,""]]],["Array","Sliding Window","Variable Size - Expand-Shrink",[[209,"Minimum Size Subarray Sum","M",0,""],[1004,"Max Consecutive Ones III","M",0,""],[904,"Fruit Into Baskets","M",0,""],[713,"Subarray Product Less Than K","M",0,""],[1493,"Longest Subarray of 1's After Deleting One Element","M",0,""]]],["Array","Sliding Window","Variable Size - Monotonic Window",[[239,"Sliding Window Maximum","H",0,""],[1438,"Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit","M",0,""],[862,"Shortest Subarray with Sum at Least K","H",0,""],[1696,"Jump Game VI","M",0,""],[2398,"Maximum Number of Robots Within Budget","H",0,""]]],["Array","Prefix Based","Prefix Sum",[[303,"Range Sum Query - Immutable","E",0,""],[724,"Find Pivot Index","E",0,""],[560,"Subarray Sum Equals K","M",0,""],[238,"Product of Array Except Self","M",0,""],[525,"Contiguous Array","M",0,""]]],["Array","Prefix Based","Prefix XOR",[[1310,"XOR Queries of a Subarray","M",0,""],[1442,"Count Triplets That Can Form Two Arrays of Equal XOR","M",0,""],[1720,"Decode XORed Array","E",0,""],[1915,"Number of Wonderful Substrings","M",0,""],[1371,"Find the Longest Substring Containing Vowels in Even Counts","M",0,""]]],["Array","Prefix Based","2D Prefix",[[304,"Range Sum Query 2D - Immutable","M",0,""],[1314,"Matrix Block Sum","M",0,""],[1074,"Number of Submatrices That Sum to Target","H",0,""],[1292,"Maximum Side Length of a Square with Sum Less than or Equal to Threshold","M",0,""],[363,"Max Sum of Rectangle No Larger Than K","H",0,""]]],["Array","Kadane's / Subarray","Max subarray sum (Kadane's)",[[53,"Maximum Subarray","M",0,""],[918,"Maximum Sum Circular Subarray","M",0,""],[121,"Best Time to Buy and Sell Stock","E",0,""],[1749,"Maximum Absolute Sum of Any Subarray","M",0,""],[1186,"Maximum Subarray Sum with One Deletion","M",0,""]]],["Array","Kadane's / Subarray","Max product subarray",[[152,"Maximum Product Subarray","M",0,""],[1567,"Maximum Length of Subarray With Positive Product","M",0,""],[628,"Maximum Product of Three Numbers","E",0,""],[2708,"Maximum Strength of a Group","M",0,""],[1594,"Maximum Non Negative Product in a Matrix","M",0,""]]],["Array","Kadane's / Subarray","Subarray with given XOR / sum",[[974,"Subarray Sums Divisible by K","M",0,""],[523,"Continuous Subarray Sum","M",0,""],[930,"Binary Subarrays With Sum","M",0,""],[1248,"Count Number of Nice Subarrays","M",0,""],[2588,"Count the Number of Beautiful Subarrays","M",0,""]]],["Array","Binary Search","On index",[[704,"Binary Search","E",0,""],[35,"Search Insert Position","E",0,""],[34,"Find First and Last Position of Element in Sorted Array","M",0,""],[33,"Search in Rotated Sorted Array","M",0,""],[153,"Find Minimum in Rotated Sorted Array","M",0,""]]],["Array","Binary Search","On answer",[[875,"Koko Eating Bananas","M",0,""],[1011,"Capacity To Ship Packages Within D Days","M",0,""],[410,"Split Array Largest Sum","H",0,""],[1482,"Minimum Number of Days to Make m Bouquets","M",0,""],[1283,"Find the Smallest Divisor Given a Threshold","M",0,""]]],["String","Sliding Window","Longest substring without repeat",[[3,"Longest Substring Without Repeating Characters","M",0,""],[424,"Longest Repeating Character Replacement","M",0,""],[1695,"Maximum Erasure Value","M",0,""],[2958,"Length of Longest Subarray With at Most K Frequency","M",0,""],[340,"Longest Substring with At Most K Distinct Characters","M",1,""]]],["String","Sliding Window","Minimum window substring",[[76,"Minimum Window Substring","H",0,""],[1234,"Replace the Substring for Balanced String","M",0,""],[2516,"Take K of Each Character From Left and Right","M",0,""],[632,"Smallest Range Covering Elements from K Lists","H",0,""],[727,"Minimum Window Subsequence","H",1,""]]],["String","Sliding Window","Anagram / permutation in string",[[242,"Valid Anagram","E",0,""],[567,"Permutation in String","M",0,""],[438,"Find All Anagrams in a String","M",0,""],[1347,"Minimum Number of Steps to Make Two Strings Anagram","M",0,""],[30,"Substring with Concatenation of All Words","H",0,""]]],["String","Two Pointers","Palindrome check",[[125,"Valid Palindrome","E",0,""],[680,"Valid Palindrome II","E",0,""],[9,"Palindrome Number","E",0,""],[5,"Longest Palindromic Substring","M",0,""],[647,"Palindromic Substrings","M",0,""]]],["String","Two Pointers","Reverse words / characters",[[344,"Reverse String","E",0,""],[345,"Reverse Vowels of a String","E",0,""],[541,"Reverse String II","E",0,""],[557,"Reverse Words in a String III","E",0,""],[151,"Reverse Words in a String","M",0,""]]],["String","Two Pointers","String compression",[[443,"String Compression","M",0,""],[38,"Count and Say","M",0,""],[3163,"String Compression III","M",0,""],[394,"Decode String","M",0,""],[1531,"String Compression II","H",0,""]]],["String","Pattern Matching","KMP (failure function)",[[28,"Find the Index of the First Occurrence in a String","E",0,""],[459,"Repeated Substring Pattern","E",0,""],[686,"Repeated String Match","M",0,""],[1392,"Longest Happy Prefix","H",0,""],[214,"Shortest Palindrome","H",0,""]]],["String","Pattern Matching","Rabin-Karp (rolling hash)",[[187,"Repeated DNA Sequences","M",0,""],[718,"Maximum Length of Repeated Subarray","M",0,""],[1044,"Longest Duplicate Substring","H",0,""],[1316,"Distinct Echo Substrings","H",0,""],[1147,"Longest Chunked Palindrome Decomposition","H",0,""]]],["String","Pattern Matching","Z-algorithm",[[796,"Rotate String","E",0,""],[2223,"Sum of Scores of Built Strings","H",0,""],[3008,"Find Beautiful Indices in the Given Array II","H",0,""],[3031,"Minimum Time to Revert Word to Initial State II","H",0,""],[3036,"Number of Subarrays That Match a Pattern II","H",0,""]]],["Hash Map","Hash Map","Frequency Based",[[169,"Majority Element","E",0,""],[387,"First Unique Character in a String","E",0,""],[1207,"Unique Number of Occurrences","E",0,""],[347,"Top K Frequent Elements","M",0,""],[451,"Sort Characters By Frequency","M",0,""]]],["Hash Map","Hash Map","Lookup Based",[[1,"Two Sum","E",0,""],[2006,"Count Number of Pairs With Absolute Difference K","E",0,""],[454,"4Sum II","M",0,""],[1679,"Max Number of K-Sum Pairs","M",0,""],[532,"K-diff Pairs in an Array","M",0,""]]],["Hash Map","Hash Map","Set Based",[[217,"Contains Duplicate","E",0,""],[349,"Intersection of Two Arrays","E",0,""],[771,"Jewels and Stones","E",0,""],[128,"Longest Consecutive Sequence","M",0,""],[36,"Valid Sudoku","M",0,""]]],["Hash Map","Hash Map","Index Mapping",[[219,"Contains Duplicate II","E",0,""],[205,"Isomorphic Strings","E",0,""],[290,"Word Pattern","E",0,""],[448,"Find All Numbers Disappeared in an Array","E",0,""],[41,"First Missing Positive","H",0,""]]],["Hash Map","Hash Map","Grouping Pattern",[[49,"Group Anagrams","M",0,""],[1282,"Group the People Given the Group Size They Belong To","M",0,""],[609,"Find Duplicate File in System","M",0,""],[2352,"Equal Row and Column Pairs","M",0,""],[249,"Group Shifted Strings","M",1,""]]],["Stack","Monotonic Stack","Increasing",[[402,"Remove K Digits","M",0,""],[316,"Remove Duplicate Letters","M",0,""],[1081,"Smallest Subsequence of Distinct Characters","M",0,""],[907,"Sum of Subarray Minimums","M",0,""],[1673,"Find the Most Competitive Subsequence","M",0,""]]],["Stack","Monotonic Stack","Decreasing",[[739,"Daily Temperatures","M",0,""],[1019,"Next Greater Node In Linked List","M",0,""],[456,"132 Pattern","M",0,""],[962,"Maximum Width Ramp","M",0,""],[1944,"Number of Visible People in a Queue","H",0,""]]],["Stack","Nearest Element","Next Greater",[[496,"Next Greater Element I","E",0,""],[503,"Next Greater Element II","M",0,""],[556,"Next Greater Element III","M",0,""],[1130,"Minimum Cost Tree From Leaf Values","M",0,""],[2454,"Next Greater Element IV","H",0,""]]],["Stack","Nearest Element","Next Smaller",[[1475,"Final Prices With a Special Discount in a Shop","E",0,""],[1856,"Maximum Subarray Min-Product","M",0,""],[2104,"Sum of Subarray Ranges","M",0,""],[2866,"Beautiful Towers II","M",0,""],[1793,"Maximum Score of a Good Subarray","H",0,""]]],["Stack","Nearest Element","Previous Variants",[[2289,"Steps to Make Array Non-decreasing","M",0,""],[1762,"Buildings With an Ocean View","M",1,""],[2334,"Subarray With Elements Greater Than Varying Threshold","H",0,""],[2818,"Apply Operations to Maximize Score","H",0,""],[2281,"Sum of Total Strength of Wizards","H",0,""]]],["Stack","Stack","Range / Span",[[901,"Online Stock Span","M",0,""],[1124,"Longest Well-Performing Interval","M",0,""],[853,"Car Fleet","M",0,""],[795,"Number of Subarrays with Bounded Maximum","M",0,""],[735,"Asteroid Collision","M",0,""]]],["Stack","Stack","min/Max Stack",[[232,"Implement Queue using Stacks","E",0,""],[155,"Min Stack","M",0,""],[1381,"Design a Stack With Increment Operation","M",0,""],[895,"Maximum Frequency Stack","H",0,""],[716,"Max Stack","H",1,""]]],["Stack","Stack","Expression Handling",[[20,"Valid Parentheses","E",0,""],[150,"Evaluate Reverse Polish Notation","M",0,""],[227,"Basic Calculator II","M",0,""],[224,"Basic Calculator","H",0,""],[32,"Longest Valid Parentheses","H",0,""]]],["Stack","Stack","Histogram Pattern",[[84,"Largest Rectangle in Histogram","H",0,""],[85,"Maximal Rectangle","H",0,""],[1504,"Count Submatrices With All Ones","M",0,""],[1727,"Largest Submatrix With Rearrangements","M",0,""],[221,"Maximal Square","M",0,""]]],["Queue / Deque","Queue / Deque","FIFO Processing",[[933,"Number of Recent Calls","E",0,""],[225,"Implement Stack using Queues","E",0,""],[2073,"Time Needed to Buy Tickets","E",0,""],[649,"Dota2 Senate","M",0,""],[950,"Reveal Cards In Increasing Order","M",0,""]]],["Queue / Deque","Queue / Deque","Level-wise Processing",[[102,"Binary Tree Level Order Traversal","M",0,""],[994,"Rotting Oranges","M",0,""],[1091,"Shortest Path in Binary Matrix","M",0,""],[752,"Open the Lock","M",0,""],[127,"Word Ladder","H",0,""]]],["Queue / Deque","Queue / Deque","Circular Queue Pattern",[[622,"Design Circular Queue","M",0,""],[641,"Design Circular Deque","M",0,""],[1823,"Find the Winner of the Circular Game","M",0,""],[346,"Moving Average from Data Stream","E",1,""],[362,"Design Hit Counter","M",1,""]]],["Queue / Deque","Queue / Deque","Deque Based",[[1670,"Design Front Middle Back Queue","M",0,""],[2762,"Continuous Subarrays","M",0,""],[1425,"Constrained Subsequence Sum","H",0,""],[1499,"Max Value of Equation","H",0,""],[995,"Minimum Number of K Consecutive Bit Flips","H",0,""]]],["Linked List","Pointer Techniques","Fast-Slow",[[234,"Palindrome Linked List","E",0,""],[19,"Remove Nth Node From End of List","M",0,""],[143,"Reorder List","M",0,""],[61,"Rotate List","M",0,""],[1721,"Swapping Nodes in a Linked List","M",0,""]]],["Linked List","Pointer Techniques","Cycle Detection",[[141,"Linked List Cycle","E",0,""],[202,"Happy Number","E",0,""],[160,"Intersection of Two Linked Lists","E",0,""],[142,"Linked List Cycle II","M",0,""],[457,"Circular Array Loop","M",0,""]]],["Linked List","Pointer Techniques","Finding Middle",[[876,"Middle of the Linked List","E",0,""],[2095,"Delete the Middle Node of a Linked List","M",0,""],[2130,"Maximum Twin Sum of a Linked List","M",0,""],[109,"Convert Sorted List to Binary Search Tree","M",0,""]]],["Linked List","Reversal","Full Reverse",[[206,"Reverse Linked List","E",0,""],[445,"Add Two Numbers II","M",0,""],[2816,"Double a Number Represented as a Linked List","M",0,""],[2487,"Remove Nodes From Linked List","M",0,""],[369,"Plus One Linked List","M",1,""]]],["Linked List","Reversal","Partial (k-group)",[[92,"Reverse Linked List II","M",0,""],[24,"Swap Nodes in Pairs","M",0,""],[2074,"Reverse Nodes in Even Length Groups","M",0,""],[25,"Reverse Nodes in k-Group","H",0,""]]],["Linked List","Linked List","Merge Lists",[[21,"Merge Two Sorted Lists","E",0,""],[2,"Add Two Numbers","M",0,""],[86,"Partition List","M",0,""],[1669,"Merge In Between Linked Lists","M",0,""],[23,"Merge k Sorted Lists","H",0,""]]],["Trees","Traversal","DFS (Pre / In / Post order)",[[94,"Binary Tree Inorder Traversal","E",0,""],[144,"Binary Tree Preorder Traversal","E",0,""],[145,"Binary Tree Postorder Traversal","E",0,""],[105,"Construct Binary Tree from Preorder and Inorder Traversal","M",0,""],[114,"Flatten Binary Tree to Linked List","M",0,""]]],["Trees","Traversal","BFS (Level Order / zigzag / right side view)",[[107,"Binary Tree Level Order Traversal II","M",0,""],[103,"Binary Tree Zigzag Level Order Traversal","M",0,""],[199,"Binary Tree Right Side View","M",0,""],[116,"Populating Next Right Pointers in Each Node","M",0,""],[662,"Maximum Width of Binary Tree","M",0,""]]],["Trees","Recursion Patterns","Top Down approach",[[104,"Maximum Depth of Binary Tree","E",0,""],[112,"Path Sum","E",0,""],[257,"Binary Tree Paths","E",0,""],[129,"Sum Root to Leaf Numbers","M",0,""],[1448,"Count Good Nodes in Binary Tree","M",0,""]]],["Trees","Recursion Patterns","Bottom Up approach",[[110,"Balanced Binary Tree","E",0,""],[236,"Lowest Common Ancestor of a Binary Tree","M",0,""],[508,"Most Frequent Subtree Sum","M",0,""],[337,"House Robber III","M",0,""],[968,"Binary Tree Cameras","H",0,""]]],["Trees","Path Based","Max path sum",[[113,"Path Sum II","M",0,""],[437,"Path Sum III","M",0,""],[687,"Longest Univalue Path","M",0,""],[1372,"Longest ZigZag Path in a Binary Tree","M",0,""],[124,"Binary Tree Maximum Path Sum","H",0,""]]],["Trees","Path Based","Diameter / Height / depth",[[543,"Diameter of Binary Tree","E",0,""],[111,"Minimum Depth of Binary Tree","E",0,""],[559,"Maximum Depth of N-ary Tree","E",0,""],[1123,"Lowest Common Ancestor of Deepest Leaves","M",0,""],[2385,"Amount of Time for Binary Tree to Be Infected","M",0,""]]],["Trees","Trees","BST (Binary Search Tree)",[[700,"Search in a Binary Search Tree","E",0,""],[98,"Validate Binary Search Tree","M",0,""],[230,"Kth Smallest Element in a BST","M",0,""],[235,"Lowest Common Ancestor of a Binary Search Tree","M",0,""],[450,"Delete Node in a BST","M",0,""]]],["Recursion","Backtracking - Exploration","Decision Tree",[[17,"Letter Combinations of a Phone Number","M",0,""],[22,"Generate Parentheses","M",0,""],[784,"Letter Case Permutation","M",0,""],[494,"Target Sum","M",0,""],[93,"Restore IP Addresses","M",0,""]]],["Recursion","Backtracking - Exploration","Choose-Explore-Unchoose",[[39,"Combination Sum","M",0,""],[40,"Combination Sum II","M",0,""],[216,"Combination Sum III","M",0,""],[51,"N-Queens","H",0,""],[37,"Sudoku Solver","H",0,""]]],["Recursion","Backtracking - Exploration","Subsets (power set)",[[1863,"Sum of All Subset XOR Totals","E",0,""],[78,"Subsets","M",0,""],[90,"Subsets II","M",0,""],[491,"Non-decreasing Subsequences","M",0,""],[2044,"Count Number of Maximum Bitwise-OR Subsets","M",0,""]]],["Recursion","Backtracking - Exploration","Permutations / Combinations (nCr)",[[46,"Permutations","M",0,""],[47,"Permutations II","M",0,""],[77,"Combinations","M",0,""],[31,"Next Permutation","M",0,""],[60,"Permutation Sequence","H",0,""]]],["Recursion","Backtracking - Exploration","Word search on grid",[[79,"Word Search","M",0,""],[1219,"Path with Maximum Gold","M",0,""],[212,"Word Search II","H",0,""],[980,"Unique Paths III","H",0,""],[489,"Robot Room Cleaner","H",1,""]]],["Recursion","Backtracking - Exploration","Palindrome partitioning",[[131,"Palindrome Partitioning","M",0,""],[132,"Palindrome Partitioning II","H",0,""],[1278,"Palindrome Partitioning III","H",0,""],[1745,"Palindrome Partitioning IV","H",0,""],[140,"Word Break II","H",0,""]]],["Recursion","Backtracking","Pruning / State Tracking",[[526,"Beautiful Arrangement","M",0,""],[698,"Partition to K Equal Sum Subsets","M",0,""],[473,"Matchsticks to Square","M",0,""],[52,"N-Queens II","H",0,""],[1723,"Find Minimum Time to Finish All Jobs","H",0,""]]],["Recursion","Divide & Conquer","Merge sort pattern",[[88,"Merge Sorted Array","E",0,""],[108,"Convert Sorted Array to Binary Search Tree","E",0,""],[241,"Different Ways to Add Parentheses","M",0,""],[427,"Construct Quad Tree","M",0,""],[395,"Longest Substring with At Least K Repeating Characters","M",0,""]]],["Recursion","Divide & Conquer","Quick select (Kth largest)",[[414,"Third Maximum Number","E",0,""],[215,"Kth Largest Element in an Array","M",0,""],[973,"K Closest Points to Origin","M",0,""],[1985,"Find the Kth Largest Integer in the Array","M",0,""],[462,"Minimum Moves to Equal Array Elements II","M",0,""]]],["Recursion","Divide & Conquer","Count inversions",[[315,"Count of Smaller Numbers After Self","H",0,""],[493,"Reverse Pairs","H",0,""],[327,"Count of Range Sum","H",0,""],[2426,"Number of Pairs Satisfying Inequality","H",0,""],[1649,"Create Sorted Array through Instructions","H",0,""]]],["Heap","Heap","Top K / Kth Element / k closest points",[[703,"Kth Largest Element in a Stream","E",0,""],[1046,"Last Stone Weight","E",0,""],[692,"Top K Frequent Words","M",0,""],[658,"Find K Closest Elements","M",0,""],[295,"Find Median from Data Stream","H",0,""]]],["Heap","Greedy + Heap","Task scheduler",[[621,"Task Scheduler","M",0,""],[1834,"Single-Threaded CPU","M",0,""],[1882,"Process Tasks Using Servers","M",0,""],[502,"IPO","H",0,""],[358,"Rearrange String k Distance Apart","H",1,""]]],["Heap","Greedy + Heap","Meeting rooms",[[1094,"Car Pooling","M",0,""],[1353,"Maximum Number of Events That Can Be Attended","M",0,""],[2402,"Meeting Rooms III","H",0,""],[252,"Meeting Rooms","E",1,""],[253,"Meeting Rooms II","M",1,""]]],["Heap","Greedy + Heap","Reorganize string",[[2335,"Minimum Amount of Time to Fill Cups","E",0,""],[767,"Reorganize String","M",0,""],[1054,"Distant Barcodes","M",0,""],[1405,"Longest Happy String","M",0,""],[984,"String Without AAA or BBB","M",0,""]]],["Heap","Greedy + Heap","Huffman encoding",[[1962,"Remove Stones to Minimize the Total","M",0,""],[2208,"Minimum Operations to Halve Array Sum","M",0,""],[3066,"Minimum Operations to Exceed Threshold Value II","M",0,""],[1167,"Minimum Cost to Connect Sticks","M",1,""],[1199,"Minimum Time to Build Blocks","H",1,""]]],["Heap","Heap","K-way Merge",[[378,"Kth Smallest Element in a Sorted Matrix","M",0,""],[373,"Find K Pairs with Smallest Sums","M",0,""],[264,"Ugly Number II","M",0,""],[313,"Super Ugly Number","M",0,""],[786,"K-th Smallest Prime Fraction","M",0,""]]],["Graphs","Traversal","BFS",[[133,"Clone Graph","M",0,""],[841,"Keys and Rooms","M",0,""],[433,"Minimum Genetic Mutation","M",0,""],[1926,"Nearest Exit from Entrance in Maze","M",0,""],[909,"Snakes and Ladders","M",0,""]]],["Graphs","Traversal","DFS",[[733,"Flood Fill","E",0,""],[200,"Number of Islands","M",0,""],[695,"Max Area of Island","M",0,""],[130,"Surrounded Regions","M",0,""],[417,"Pacific Atlantic Water Flow","M",0,""]]],["Graphs","Cycle Detection","Directed",[[207,"Course Schedule","M",0,""],[802,"Find Eventual Safe States","M",0,""],[2360,"Longest Cycle in a Graph","H",0,""],[2127,"Maximum Employees to Be Invited to a Meeting","H",0,""],[1059,"All Paths from Source Lead to Destination","M",1,""]]],["Graphs","Cycle Detection","Undirected",[[684,"Redundant Connection","M",0,""],[1559,"Detect Cycles in 2D Grid","M",0,""],[2608,"Shortest Cycle in a Graph","H",0,""],[261,"Graph Valid Tree","M",1,""]]],["Graphs","Topological Sort","Topological Sort (BFS / DFS)",[[210,"Course Schedule II","M",0,""],[2115,"Find All Possible Recipes from Given Supplies","M",0,""],[1203,"Sort Items by Groups Respecting Dependencies","H",0,""],[2392,"Build a Matrix With Conditions","H",0,""],[269,"Alien Dictionary","H",1,""]]],["Graphs","Topological Sort","Kahn's algorithm (BFS in-degree)",[[310,"Minimum Height Trees","M",0,""],[1462,"Course Schedule IV","M",0,""],[2192,"All Ancestors of a Node in a Directed Acyclic Graph","M",0,""],[2050,"Parallel Courses III","H",0,""],[1136,"Parallel Courses","M",1,""]]],["Graphs","Topological Sort","DFS-based topo sort",[[851,"Loud and Rich","M",0,""],[329,"Longest Increasing Path in a Matrix","H",0,""],[332,"Reconstruct Itinerary","H",0,""],[1857,"Largest Color Value in a Directed Graph","H",0,""],[2328,"Number of Increasing Paths in a Grid","H",0,""]]],["Graphs","Shortest Path","Dijkstra",[[743,"Network Delay Time","M",0,""],[1631,"Path With Minimum Effort","M",0,""],[1514,"Path with Maximum Probability","M",0,""],[1976,"Number of Ways to Arrive at Destination","M",0,""],[778,"Swim in Rising Water","H",0,""]]],["Graphs","Shortest Path","Bellman-Ford",[[787,"Cheapest Flights Within K Stops","M",0,""],[1928,"Minimum Cost to Reach Destination in Time","H",0,""],[743,"Network Delay Time","M",0,"Repeat on purpose: solve with Bellman-Ford"],[1514,"Path with Maximum Probability","M",0,"Repeat on purpose: solve with Bellman-Ford"]]],["Graphs","Shortest Path","Floyd-Warshall (all pairs)",[[1334,"Find the City With the Smallest Number of Neighbors at a Threshold Distance","M",0,""],[399,"Evaluate Division","M",0,""],[2976,"Minimum Cost to Convert String I","M",0,""],[2642,"Design Graph With Shortest Path Calculator","H",0,""],[1617,"Count Subtrees With Max Distance Between Cities","H",0,""]]],["Graphs","Spanning Tree","Kruskal",[[1584,"Min Cost to Connect All Points","M",0,""],[1489,"Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree","H",0,""],[1579,"Remove Max Number of Edges to Keep Graph Fully Traversable","H",0,""],[1135,"Connecting Cities With Minimum Cost","M",1,""],[1168,"Optimize Water Distribution in a Village","H",1,""]]],["Graphs","Spanning Tree","Prims",[[1584,"Min Cost to Connect All Points","M",0,"Repeat on purpose: solve with Prim's"],[1631,"Path With Minimum Effort","M",0,"Repeat on purpose: solve with Prim's"],[1135,"Connecting Cities With Minimum Cost","M",1,"Repeat on purpose: solve with Prim's (Premium)"],[1168,"Optimize Water Distribution in a Village","H",1,"Repeat on purpose: solve with Prim's (Premium)"]]],["Graphs","Graphs","Union-Find (DSU) / Detect cycle in undirected",[[547,"Number of Provinces","M",0,""],[721,"Accounts Merge","M",0,""],[990,"Satisfiability of Equality Equations","M",0,""],[1319,"Number of Operations to Make Network Connected","M",0,""],[947,"Most Stones Removed with Same Row or Column","M",0,""]]],["Graphs","Graphs","Bipartite / Multi-source BFS / 0-1 BFS",[[785,"Is Graph Bipartite?","M",0,""],[886,"Possible Bipartition","M",0,""],[542,"01 Matrix","M",0,""],[1162,"As Far from Land as Possible","M",0,""],[1368,"Minimum Cost to Make at Least One Valid Path in a Grid","H",0,""],[2290,"Minimum Obstacle Removal to Reach Corner","H",0,""]]],["Trie","Prefix Based","Insert/Search",[[208,"Implement Trie (Prefix Tree)","M",0,""],[211,"Design Add and Search Words Data Structure","M",0,""],[720,"Longest Word in Dictionary","M",0,""],[677,"Map Sum Pairs","M",0,""],[1804,"Implement Trie II (Prefix Tree)","M",1,""]]],["Trie","Prefix Based","Prefix Match",[[14,"Longest Common Prefix","E",0,""],[2185,"Counting Words With a Given Prefix","E",0,""],[648,"Replace Words","M",0,""],[1268,"Search Suggestions System","M",0,""],[3043,"Find the Length of the Longest Common Prefix","M",0,""],[2416,"Sum of Prefix Scores of Strings","H",0,""]]],["Trie","Trie","Bitwise Trie",[[421,"Maximum XOR of Two Numbers in an Array","M",0,""],[1707,"Maximum XOR With an Element From Array","H",0,""],[1803,"Count Pairs With XOR in a Range","H",0,""],[2935,"Maximum Strong Pair XOR II","H",0,""],[1938,"Maximum Genetic Difference Query","H",0,""]]],["Dynamic Programming","Core","1D",[[70,"Climbing Stairs","E",0,""],[746,"Min Cost Climbing Stairs","E",0,""],[198,"House Robber","M",0,""],[213,"House Robber II","M",0,""],[91,"Decode Ways","M",0,""]]],["Dynamic Programming","Core","2D",[[62,"Unique Paths","M",0,""],[1143,"Longest Common Subsequence","M",0,""],[72,"Edit Distance","M",0,""],[97,"Interleaving String","M",0,""],[115,"Distinct Subsequences","H",0,""]]],["Dynamic Programming","Transition Type","Linear DP",[[139,"Word Break","M",0,""],[740,"Delete and Earn","M",0,""],[279,"Perfect Squares","M",0,""],[983,"Minimum Cost For Tickets","M",0,""],[2140,"Solving Questions With Brainpower","M",0,""]]],["Dynamic Programming","Transition Type","Grid DP",[[64,"Minimum Path Sum","M",0,""],[63,"Unique Paths II","M",0,""],[120,"Triangle","M",0,""],[931,"Minimum Falling Path Sum","M",0,""],[174,"Dungeon Game","H",0,""]]],["Dynamic Programming","Transition Type","Decision DP",[[309,"Best Time to Buy and Sell Stock with Cooldown","M",0,""],[714,"Best Time to Buy and Sell Stock with Transaction Fee","M",0,""],[376,"Wiggle Subsequence","M",0,""],[123,"Best Time to Buy and Sell Stock III","H",0,""],[188,"Best Time to Buy and Sell Stock IV","H",0,""]]],["Dynamic Programming","Pattern Types","Knapsack",[[416,"Partition Equal Subset Sum","M",0,""],[322,"Coin Change","M",0,""],[518,"Coin Change II","M",0,""],[474,"Ones and Zeroes","M",0,""],[1049,"Last Stone Weight II","M",0,""]]],["Dynamic Programming","Pattern Types","Sequence DP",[[300,"Longest Increasing Subsequence","M",0,""],[673,"Number of Longest Increasing Subsequence","M",0,""],[516,"Longest Palindromic Subsequence","M",0,""],[1048,"Longest String Chain","M",0,""],[354,"Russian Doll Envelopes","H",0,""]]],["Dynamic Programming","Pattern Types","Partition DP",[[1043,"Partition Array for Maximum Sum","M",0,""],[813,"Largest Sum of Averages","M",0,""],[1105,"Filling Bookcase Shelves","M",0,""],[2369,"Check if There is a Valid Partition For The Array","M",0,""],[1335,"Minimum Difficulty of a Job Schedule","H",0,""]]],["Dynamic Programming","Pattern Types","Interval DP",[[1039,"Minimum Score Triangulation of Polygon","M",0,""],[375,"Guess Number Higher or Lower II","M",0,""],[312,"Burst Balloons","H",0,""],[1547,"Minimum Cost to Cut a Stick","H",0,""],[664,"Strange Printer","H",0,""]]],["Dynamic Programming","Advanced","Bitmask DP",[[1986,"Minimum Number of Work Sessions to Finish the Tasks","M",0,""],[847,"Shortest Path Visiting All Nodes","H",0,""],[1125,"Smallest Sufficient Team","H",0,""],[1434,"Number of Ways to Wear Different Hats to Each Other","H",0,""],[1655,"Distribute Repeating Integers","H",0,""]]],["Dynamic Programming","Advanced","Digit DP",[[233,"Number of Digit One","H",0,""],[902,"Numbers At Most N Given Digit Set","H",0,""],[1012,"Numbers With Repeated Digits","H",0,""],[2376,"Count Special Integers","H",0,""],[600,"Non-negative Integers without Consecutive Ones","H",0,""]]],["Dynamic Programming","Advanced","DP on Trees",[[1339,"Maximum Product of Splitted Binary Tree","M",0,""],[2925,"Maximum Score After Applying Operations on a Tree","M",0,""],[834,"Sum of Distances in Tree","H",0,""],[2246,"Longest Path With Different Adjacent Characters","H",0,""],[2581,"Count Number of Possible Root Nodes","H",0,""]]],["Dynamic Programming","Optimization","Memoization",[[1155,"Number of Dice Rolls With Target Sum","M",0,""],[576,"Out of Boundary Paths","M",0,""],[464,"Can I Win","M",0,""],[87,"Scramble String","H",0,""],[10,"Regular Expression Matching","H",0,""]]],["Dynamic Programming","Optimization","Tabulation",[[509,"Fibonacci Number","E",0,""],[118,"Pascal's Triangle","E",0,""],[338,"Counting Bits","E",0,""],[343,"Integer Break","M",0,""],[96,"Unique Binary Search Trees","M",0,""]]],["Greedy","Interval Greedy","Activity Selection",[[646,"Maximum Length of Pair Chain","M",0,""],[452,"Minimum Number of Arrows to Burst Balloons","M",0,""],[2054,"Two Best Non-Overlapping Events","M",0,""],[1235,"Maximum Profit in Job Scheduling","H",0,""],[1751,"Maximum Number of Events That Can Be Attended II","H",0,""]]],["Greedy","Interval Greedy","Non-overlapping Intervals",[[435,"Non-overlapping Intervals","M",0,""],[56,"Merge Intervals","M",0,""],[57,"Insert Interval","M",0,""],[986,"Interval List Intersections","M",0,""],[1288,"Remove Covered Intervals","M",0,""]]],["Greedy","Interval Greedy","Minimum Removals",[[1647,"Minimum Deletions to Make Character Frequencies Unique","M",0,""],[1578,"Minimum Time to Make Rope Colorful","M",0,""],[921,"Minimum Add to Make Parentheses Valid","M",0,""],[1249,"Minimum Remove to Make Valid Parentheses","M",0,""],[1653,"Minimum Deletions to Make String Balanced","M",0,""]]],["Greedy","Scheduling Greedy","Deadline Based Scheduling",[[1029,"Two City Scheduling","M",0,""],[1705,"Maximum Number of Eaten Apples","M",0,""],[630,"Course Schedule III","H",0,""],[1665,"Minimum Initial Energy to Finish Tasks","H",0,""],[2136,"Earliest Possible Day of Full Bloom","H",0,""]]],["Greedy","Scheduling Greedy","Profit Based Selection",[[1710,"Maximum Units on a Truck","E",0,""],[122,"Best Time to Buy and Sell Stock II","M",0,""],[826,"Most Profit Assigning Work","M",0,""],[2542,"Maximum Subsequence Score","M",0,""],[857,"Minimum Cost to Hire K Workers","H",0,""]]],["Greedy","Resource Allocation","Minimum Platforms / Rooms",[[1854,"Maximum Population Year","E",0,""],[1109,"Corporate Flight Bookings","M",0,""],[731,"My Calendar II","M",0,""],[2406,"Divide Intervals Into Minimum Number of Groups","M",0,""],[732,"My Calendar III","H",0,""]]],["Greedy","Resource Allocation","Meeting Rooms",[[2446,"Determine if Two Events Have Conflict","E",0,""],[729,"My Calendar I","M",0,""],[1942,"The Number of the Smallest Unoccupied Chair","M",0,""],[1229,"Meeting Scheduler","M",1,""],[759,"Employee Free Time","H",1,""]]],["Greedy","Greedy","Jump Game Pattern",[[55,"Jump Game","M",0,""],[45,"Jump Game II","M",0,""],[1306,"Jump Game III","M",0,""],[134,"Gas Station","M",0,""],[1024,"Video Stitching","M",0,""],[1326,"Minimum Number of Taps to Open to Water a Garden","H",0,""]]],["Greedy","Greedy","Huffman / Merge Cost",[[2233,"Maximum Product After K Increments","M",0,""],[1642,"Furthest Building You Can Reach","M",0,""],[871,"Minimum Number of Refueling Stops","H",0,""],[2551,"Put Marbles in Bags","H",0,""],[1000,"Minimum Cost to Merge Stones","H",0,""]]],["Bit Manipulation","Core","XOR Pattern",[[136,"Single Number","E",0,""],[268,"Missing Number","E",0,""],[389,"Find the Difference","E",0,""],[137,"Single Number II","M",0,""],[260,"Single Number III","M",0,""]]],["Bit Manipulation","Core","Bit Masking",[[191,"Number of 1 Bits","E",0,""],[190,"Reverse Bits","E",0,""],[201,"Bitwise AND of Numbers Range","M",0,""],[371,"Sum of Two Integers","M",0,""],[318,"Maximum Product of Word Lengths","M",0,""]]],["Bit Manipulation","Usage","Subset via Bits",[[1239,"Maximum Length of a Concatenated String with Unique Characters","M",0,""],[2397,"Maximum Rows Covered by Columns","M",0,""],[2212,"Maximum Points in an Archery Competition","M",0,""],[1255,"Maximum Score Words Formed by Letters","H",0,""],[1601,"Maximum Number of Achievable Transfer Requests","H",0,""]]],["Bit Manipulation","Usage","Bit Checks",[[231,"Power of Two","E",0,""],[342,"Power of Four","E",0,""],[461,"Hamming Distance","E",0,""],[693,"Binary Number with Alternating Bits","E",0,""],[1318,"Minimum Flips to Make a OR b Equal to c","M",0,""]]],["Bit Manipulation","Usage","Prefix XOR",[[2433,"Find The Original Array of Prefix Xor","M",0,""],[1734,"Decode XORed Permutation","M",0,""],[1738,"Find Kth Largest XOR Coordinate Value","M",0,""],[1177,"Can Make Palindrome from Substring","M",0,""],[1542,"Find Longest Awesome Substring","H",0,""]]],["Sorting Algorithms","Sorting Algorithms","Bubble Sort",[[1536,"Minimum Swaps to Arrange a Binary Grid","M",0,"Adjacent-swap (bubble) reasoning"],[1850,"Minimum Adjacent Swaps to Reach the Kth Smallest Number","M",0,"Adjacent-swap (bubble) reasoning"],[2193,"Minimum Number of Moves to Make Palindrome","H",0,"Adjacent-swap (bubble) reasoning"],[1703,"Minimum Adjacent Swaps for K Consecutive Ones","H",0,"Adjacent-swap (bubble) reasoning"]]],["Sorting Algorithms","Sorting Algorithms","Selection Sort",[[1464,"Maximum Product of Two Elements in an Array","E",0,"Repeated select-the-extreme"],[2164,"Sort Even and Odd Indices Independently","E",0,"Implement selection sort by hand"],[1913,"Maximum Product Difference Between Two Pairs","E",0,"Repeated select-the-extreme"],[969,"Pancake Sorting","M",0,"Select max, place it, shrink"]]],["Sorting Algorithms","Sorting Algorithms","Insertion Sort",[[1389,"Create Target Array in the Given Order","E",0,""],[147,"Insertion Sort List","M",0,""],[406,"Queue Reconstruction by Height","M",0,""],[708,"Insert into a Sorted Circular Linked List","M",1,""]]],["Sorting Algorithms","Sorting Algorithms","Merge Sort",[[2570,"Merge Two 2D Arrays by Summing Values","E",0,"Merge step only"],[912,"Sort an Array","M",0,"Implement merge sort"],[148,"Sort List","M",0,""],[1305,"All Elements in Two Binary Search Trees","M",0,"Merge step only"]]],["Sorting Algorithms","Sorting Algorithms","Quick Sort",[[976,"Largest Perimeter Triangle","E",0,"Write your own quicksort instead of the built-in"],[1636,"Sort Array by Increasing Frequency","E",0,"Write your own quicksort with a comparator"],[179,"Largest Number","M",0,"Write your own quicksort with a comparator"],[1968,"Array With Elements Not Equal to Average of Neighbors","M",0,"Write your own quicksort instead of the built-in"]]],["Sorting Algorithms","Sorting Algorithms","Heap Sort",[[2974,"Minimum Number Game","E",0,""],[1337,"The K Weakest Rows in a Matrix","E",0,""],[506,"Relative Ranks","E",0,""],[2558,"Take Gifts From the Richest Pile","E",0,""],[1338,"Reduce Array Size to The Half","M",0,""]]],["Sorting Algorithms","Sorting Algorithms","Counting Sort",[[1122,"Relative Sort Array","E",0,""],[1051,"Height Checker","E",0,""],[2037,"Minimum Number of Moves to Seat Everyone","E",0,""],[1365,"How Many Numbers Are Smaller Than the Current Number","E",0,""],[274,"H-Index","M",0,""]]],["Sorting Algorithms","Sorting Algorithms","Radix Sort",[[164,"Maximum Gap","M",0,""],[2343,"Query Kth Smallest Trimmed Number","M",0,""],[2191,"Sort the Jumbled Numbers","M",0,""],[912,"Sort an Array","M",0,"Repeat on purpose: implement LSD radix sort"]]],["Sorting Algorithms","Sorting Algorithms","Bucket Sort",[[1481,"Least Number of Unique Integers after K Removals","M",0,""],[539,"Minimum Time Difference","M",0,""],[1833,"Maximum Ice Cream Bars","M",0,""],[220,"Contains Duplicate III","H",0,""],[1057,"Campus Bikes","M",1,""]]],["Range Structures","Segment Tree","Range Query",[[307,"Range Sum Query - Mutable","M",0,""],[699,"Falling Squares","H",0,""],[2407,"Longest Increasing Subsequence II","H",0,""],[2286,"Booking Concert Tickets in Groups","H",0,""],[3187,"Peaks in Array","H",0,""]]],["Range Structures","Segment Tree","Lazy Propagation",[[715,"Range Module","H",0,""],[2276,"Count Integers in Intervals","H",0,""],[2569,"Handling Sum Queries After Update","H",0,""],[850,"Rectangle Area II","H",0,""],[1622,"Fancy Sequence","H",0,""]]],["Range Structures","Fenwick Tree","Prefix Query",[[1409,"Queries on a Permutation With Key","M",0,""],[1395,"Count Number of Teams","M",0,""],[2179,"Count Good Triplets in an Array","H",0,""],[2659,"Make Array Empty","H",0,""],[3072,"Distribute Elements Into Two Arrays II","H",0,""]]]];
+
+// Your own sync relay (see relay/README.md). Leave empty to use the public mirrors only.
+const RELAY = "https://dsa-sheet-sync.priynshuchouhn.workers.dev";
+const SITE = { map: "https://priynshuchouhn.github.io/dsa-pattern-mindmap/", guide: "https://priynshuchouhn.github.io/dsa-quick-revision/" };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -260,60 +357,113 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
                 set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const slug = t => t.toLowerCase().replace(/[^a-z0-9 \-]/g, "").replace(/[ \-]+/g, "-").replace(/^-|-$/g, "");
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DIFF = { E: "Easy", M: "Medium", H: "Hard" };
+
+// ---------- days ----------
+const key = d => { d = new Date(d); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const asDate = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = asDate(k); d.setDate(d.getDate() + n); return key(d); };
+const today = () => key(Date.now());
+const nice = k => asDate(k).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+
+// ---------- saved state ----------
 const SKEY = "dsa-mindmap-solved";                    // shared with the mind map and the revision guide
 let solved = new Set(store.get(SKEY, [])), starred = new Set(store.get("dsa-sheet-star", [])), synced = new Set(store.get("dsa-sheet-synced", []));
+const GAPS = [3, 7, 21];                              // days until review 1, 2 and 3
+let rev = store.get("dsa-sheet-rev", {});             // LC number → [reviews done, day the next one is due]
+let log = store.get("dsa-sheet-log", {});             // day → [LC numbers worked on]
+let goal = Math.min(10, Math.max(1, +store.get("dsa-sheet-goal", 3) || 3));
+const save = () => { store.set(SKEY, [...solved]); store.set("dsa-sheet-synced", [...synced]); store.set("dsa-sheet-rev", rev); store.set("dsa-sheet-log", log); };
+const worked = (n, day = today()) => { const a = log[day] || (log[day] = []); if (!a.includes(n)) a.push(n); };
+const isDue = n => { const r = rev[n]; return !!r && r[0] < GAPS.length && r[1] <= today() && solved.has(n); };
 
-// one entry per unique problem
-const BY_NUM = new Map(), BY_SLUG = new Map();
-QUESTIONS.forEach(g => g[3].forEach(([n, title, d, prem]) => { if (!BY_NUM.has(n)) { BY_NUM.set(n, { n, title, d, prem }); BY_SLUG.set(slug(title), n); } }));
+// one entry per unique problem, and every pattern it sits under
+const BY_NUM = new Map(), BY_SLUG = new Map(), WHERE = new Map();
+QUESTIONS.forEach(g => g[3].forEach(q => { const [n, title, d, prem] = q;
+  if (!BY_NUM.has(n)) { BY_NUM.set(n, { n, title, d, prem, q }); BY_SLUG.set(slug(title), n); WHERE.set(n, []); }
+  WHERE.get(n).push(g); }));
 const ALL = [...BY_NUM.values()];
 
+// ---------- links into the mind map and the revision guide ----------
+// [page section, data structure, category?, patterns?] – first match wins
+const TO_MAP = [["two-pointer", "Array", "Two Pointer"], ["two-pointer", "String", "Two Pointers"], ["sliding-window", "Array", "Sliding Window"],
+  ["sliding-window", "String", "Sliding Window"], ["sliding-window", "Array", "Kadane's / Subarray"], ["sliding-window", "Array", "Prefix Based"],
+  ["hashmap", "Hash Map"], ["searching", "Array", "Binary Search"], ["stack", "Stack"], ["linked-list", "Linked List"], ["tree", "Trees"],
+  ["backtracking", "Recursion", "Backtracking - Exploration"], ["backtracking", "Recursion", "Backtracking"], ["divide-conquer", "Recursion", "Divide & Conquer"],
+  ["graph", "Graphs"], ["heap", "Heap"], ["trie", "Trie"], ["dynamic-programming", "Dynamic Programming"], ["greedy", "Greedy"], ["sorting", "Sorting Algorithms"]];
+const TO_GUIDE = [["sliding-window", "Array", "Sliding Window"], ["sliding-window", "String", "Sliding Window"], ["two-pointer", "Array", "Two Pointer"],
+  ["two-pointer", "String", "Two Pointers"], ["binary-search", "Array", "Binary Search"], ["array", "Array"], ["string", "String"], ["hashing", "Hash Map"],
+  ["stack", "Stack"], ["queue", "Queue / Deque"], ["linked-list", "Linked List"], ["tree", "Trees"], ["trie", "Trie"], ["heap", "Heap"],
+  ["intervals", "Greedy", "Interval Greedy"], ["intervals", "Greedy", "Resource Allocation"], ["greedy", "Greedy"],
+  ["backtracking", "Recursion", "Backtracking - Exploration"], ["backtracking", "Recursion", "Backtracking"], ["recursion", "Recursion"], ["graphs", "Graphs"],
+  ["dp-2d", "Dynamic Programming", "Core", ["2D"]], ["dp-2d", "Dynamic Programming", "Transition Type", ["Grid DP"]],
+  ["dp-2d", "Dynamic Programming", "Pattern Types", ["Sequence DP", "Partition DP", "Interval DP"]], ["dp", "Dynamic Programming"], ["bits", "Bit Manipulation"]];
+const section = (table, g) => (table.find(([, ds, cat, pats]) => ds === g[0] && (!cat || cat === g[1]) && (!pats || pats.includes(g[2]))) || [])[0];
+function links(g) {
+  const m = section(TO_MAP, g), t = section(TO_GUIDE, g);
+  return (m || t) ? `<span class="lks">${m ? `<a class="lk" href="${SITE.map}#${m}" target="_blank" rel="noopener">How to spot it ↗</a>` : ""}${
+    t ? `<a class="lk" href="${SITE.guide}#${t}" target="_blank" rel="noopener">Revise theory ↗</a>` : ""}</span>` : "";
+}
+$("#k-map").href = SITE.map; $("#k-guide").href = SITE.guide;
+
 // ---------- build ----------
+function tick(n, on, at) {
+  if (on) { solved.add(n); worked(n); rev[n] = [0, addDays(today(), GAPS[0])];
+    if (at) burst(at); if ((log[today()] || []).length === goal) burst($("#today"), 40); }
+  else { solved.delete(n); synced.delete(n); delete rev[n];
+    const t = today(); if (log[t]) { log[t] = log[t].filter(x => x !== n); if (!log[t].length) delete log[t]; } }
+  save(); refresh();
+}
+function makeRow(q, hay) {
+  const [n, title, df, prem, note] = q;
+  const r = el("div", "row"); r.dataset.n = n; r.dataset.d = df; r.dataset.t = hay; if (prem) r.dataset.prem = 1;
+  const box = el("input"); box.type = "checkbox"; box.setAttribute("aria-label", "Solved: " + title);
+  box.onchange = () => tick(n, box.checked, box);
+  const a = el("a", "", esc(title)); a.dataset.t = title; a.href = `https://leetcode.com/problems/${slug(title)}/`; a.target = "_blank"; a.rel = "noopener";
+  const st = el("button", "star", "★"); st.title = "Mark to revisit"; st.setAttribute("aria-label", "Revisit: " + title);
+  st.onclick = () => { starred.has(n) ? starred.delete(n) : starred.add(n); store.set("dsa-sheet-star", [...starred]); refresh(); };
+  r.append(box, el("span", "num", "#" + n), a);
+  if (prem) r.append(el("span", "tag", "Premium"));
+  const lc = el("span", "tag lc", "LC"); lc.title = "Ticked by LeetCode sync";
+  r.append(lc, el("span", "tag due", "Due"), el("span", "d " + df, DIFF[df]), st);
+  if (note) r.title = note;
+  return r;
+}
 const list = $("#list"), SECS = [];
 QUESTIONS.forEach(g => { let s = SECS.find(x => x.ds === g[0]); if (!s) SECS.push(s = { ds: g[0], groups: [] }); s.groups.push(g); });
 SECS.forEach((s, i) => {
   const d = el("details", "sec"); d.style.setProperty("--h", (212 + i * 47) % 360); d.open = i === 0;
   d.append(el("summary", "", `<span class="no">${String(i + 1).padStart(2, "0")}</span><h2>${esc(s.ds)}</h2><span class="prog"><i></i><b></b></span>`));
   s.groups.forEach(g => {
-    d.append(el("div", "pat", `${esc(g[2])}${g[1] !== g[0] ? `<small>${esc(g[1])}</small>` : ""}<span class="n"></span>`));
-    g[3].forEach(([n, title, df, prem, note]) => {
-      const r = el("div", "row"); r.dataset.n = n; r.dataset.d = df; r.dataset.t = `${n} ${title} ${g[2]} ${g[1]}`.toLowerCase(); if (prem) r.dataset.prem = 1;
-      const box = el("input"); box.type = "checkbox"; box.setAttribute("aria-label", "Solved: " + title);
-      box.onchange = () => { box.checked ? solved.add(n) : (solved.delete(n), synced.delete(n));
-        store.set(SKEY, [...solved]); store.set("dsa-sheet-synced", [...synced]);
-        if (box.checked) burst(box); refresh(); };
-      const a = el("a", "", esc(title)); a.dataset.t = title; a.href = `https://leetcode.com/problems/${slug(title)}/`; a.target = "_blank"; a.rel = "noopener";
-      const st = el("button", "star", "★"); st.title = "Mark to revisit"; st.setAttribute("aria-label", "Revisit: " + title);
-      st.onclick = () => { starred.has(n) ? starred.delete(n) : starred.add(n); store.set("dsa-sheet-star", [...starred]); refresh(); };
-      r.append(box, el("span", "num", "#" + n), a);
-      if (prem) r.append(el("span", "tag", "Premium"));
-      r.append(el("span", "tag lc", "LC"), el("span", "d " + df, DIFF[df]), st);
-      if (note) r.title = note;
-      d.append(r);
-    });
+    d.append(el("div", "pat", `${esc(g[2])}${g[1] !== g[0] ? `<small>${esc(g[1])}</small>` : ""}${links(g)}<span class="n"></span>`));
+    g[3].forEach(q => d.append(makeRow(q, `${q[0]} ${q[1]} ${g[2]} ${g[1]}`.toLowerCase())));
   });
   list.append(d);
 });
-$$(".tag.lc").forEach(t => t.title = "Ticked by LeetCode sync");
 
 // ---------- state → screen ----------
 const F = { d: "", s: "", p: "" };
+let guessing = false;
+const statusOK = n => !F.s || (F.s === "done" ? solved.has(n) : F.s === "todo" ? !solved.has(n) : F.s === "due" ? isDue(n) : starred.has(n));
+function paint(c) {
+  const n = +c.dataset.n, on = solved.has(n);
+  c.classList.toggle("solved", on); c.classList.toggle("starred", starred.has(n)); c.classList.toggle("synced", on && synced.has(n)); c.classList.toggle("due", isDue(n));
+  c.querySelector("input").checked = on; return on;
+}
 function refresh() {
   const term = $("#q").value.trim().toLowerCase(), filtering = !!(term || F.d || F.s || F.p);
   let shown = 0;
-  $$(".sec").forEach(sec => {
+  $$("#list .sec").forEach(sec => {
     let secShown = 0, pat = null, patShown = 0, patGot = 0, patAll = 0, got = 0, all = 0;
     const close = () => { if (!pat) return; pat.hidden = !patShown; pat.querySelector(".n").textContent = `${patGot}/${patAll}`; pat.classList.toggle("full", patGot === patAll); };
     [...sec.children].forEach(c => {
       if (c.classList.contains("pat")) { close(); pat = c; patShown = patGot = patAll = 0; return; }
       if (!c.classList.contains("row")) return;
-      const n = +c.dataset.n, on = solved.has(n);
-      c.classList.toggle("solved", on); c.classList.toggle("starred", starred.has(n)); c.classList.toggle("synced", on && synced.has(n));
-      c.querySelector("input").checked = on;
-      const ok = (!term || c.dataset.t.includes(term)) && (!F.d || c.dataset.d === F.d) && (!F.p || !c.dataset.prem)
-              && (!F.s || (F.s === "done" ? on : F.s === "todo" ? !on : starred.has(n)));
+      const n = +c.dataset.n, on = paint(c);
+      const ok = (!term || c.dataset.t.includes(term)) && (!F.d || c.dataset.d === F.d) && (!F.p || !c.dataset.prem) && statusOK(n);
       c.hidden = !ok; if (ok) { patShown++; secShown++; }
       patAll++; all++; if (on) { patGot++; got++; }
       const a = c.querySelector("a"), t = a.dataset.t, i = term ? t.toLowerCase().indexOf(term) : -1;
@@ -326,12 +476,18 @@ function refresh() {
     if (filtering && secShown) sec.open = true;
   });
   $("#empty").hidden = !!shown;
+  $$("#g-list .row").forEach(paint);
   const done = ALL.filter(x => solved.has(x.n)).length, pct = Math.round(done / ALL.length * 100);
   $("#ring").style.setProperty("--p", done / ALL.length * 100); $("#pct").textContent = pct + "%"; $("#tot").textContent = `${done}/${ALL.length}`;
   for (const k of "EMH") { const pool = ALL.filter(x => x.d === k), g = pool.filter(x => solved.has(x.n)).length, e = $("#l-" + k);
     e.querySelector("b").textContent = `${g}/${pool.length}`; e.querySelector("i").style.setProperty("--w", g / pool.length * 100 + "%"); }
-  const last = store.get("dsa-sheet-last", null);
-  $("#last").textContent = last ? `Last synced ${new Date(last.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}${last.user ? " · " + last.user : ""}` : "Not synced yet";
+  const last = store.get("dsa-sheet-last", null), user = store.get("dsa-sheet-user", "");
+  $("#last").textContent = last ? `Last synced ${new Date(last.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "Not synced yet";
+  const short = user.length > 16 ? user.slice(0, 15) + "…" : user;
+  $("#sync").textContent = user ? `⟳ Sync ${short}` : "⟳ Sync with LeetCode"; $("#sync-top").textContent = user ? `⟳ Sync ${short}` : "⟳ Sync LeetCode";
+  $("#sync").title = $("#sync-top").title = user ? `Fetch ${user}’s latest solved problems from LeetCode` : "";
+  $("#remembered").hidden = !user;
+  renderActivity(); renderDue();
 }
 function burst(at, n = 12) {
   if (calm) return; const r = at.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -342,21 +498,115 @@ function burst(at, n = 12) {
               { duration: 650 + Math.random() * 450, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = () => b.remove();
   }
 }
+let toastT;
+function toast(html, bad) { const t = $("#toast"); t.innerHTML = html; t.className = "toast" + (bad ? " bad" : ""); t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 8000); }
+
+// ---------- daily goal, streak, heatmap ----------
+for (let i = 1; i <= 10; i++) $("#goal").append(new Option(`${i} a day`, i));
+$("#goal").value = goal;
+$("#goal").onchange = e => { goal = +e.target.value; store.set("dsa-sheet-goal", goal); refresh(); };
+function streaks() {
+  const days = Object.keys(log).filter(k => log[k].length).sort(); let best = 0, run = 0, prev = null;
+  for (const k of days) { run = prev && addDays(prev, 1) === k ? run + 1 : 1; best = Math.max(best, run); prev = k; }
+  let cur = 0, k = today(); if (!(log[k] || []).length) k = addDays(k, -1);      // today still counts until it ends
+  while ((log[k] || []).length) { cur++; k = addDays(k, -1); }
+  return [cur, best, days.length];
+}
+function renderActivity() {
+  const t = today(), c = (log[t] || []).length, [cur, best, days] = streaks();
+  $("#td-n").textContent = `${c}/${goal}${c >= goal ? " ✓" : ""}`; $("#td-bar").style.setProperty("--w", Math.min(100, c / goal * 100) + "%");
+  $("#st-cur").textContent = cur; $("#st-best").textContent = best; $("#st-days").textContent = days;
+  const end = asDate(t), d = asDate(t); d.setDate(d.getDate() - 52 * 7 - d.getDay());                  // the Sunday 52 weeks back
+  let cells = "", months = "";
+  for (let i = 0; d <= end; d.setDate(d.getDate() + 1), i++) {
+    const k = key(d), n = (log[k] || []).length, lv = !n ? 0 : n >= goal * 2 ? 4 : n >= goal ? 3 : n * 2 >= goal ? 2 : 1;
+    cells += `<i class="l${lv}${k === t ? " now" : ""}" title="${plural(n, "question")} · ${nice(k)}"></i>`;
+    if (d.getDay() === 0 && d.getDate() <= 7 && i / 7 < 51) months += `<span style="grid-column:${i / 7 + 1} / span 3">${d.toLocaleDateString(undefined, { month: "short" })}</span>`;
+  }
+  $("#heat").innerHTML = cells; $("#months").innerHTML = months;
+  const w = $("#heat-wrap"); w.scrollLeft = w.scrollWidth;
+}
+
+// ---------- spaced revision ----------
+let dueAll = false;
+function review(n, knew, at) {
+  const s = knew ? rev[n][0] + 1 : 0;
+  rev[n] = s >= GAPS.length ? [s, ""] : [s, addDays(today(), GAPS[s])];
+  worked(n); if (knew) burst(at, 10); if ((log[today()] || []).length === goal) burst($("#today"), 40);
+  save(); refresh();
+}
+function renderDue() {
+  const mine = Object.keys(rev).map(Number).filter(n => BY_NUM.has(n) && solved.has(n));
+  const due = mine.filter(isDue).sort((a, b) => rev[a][1] < rev[b][1] ? -1 : 1), later = mine.filter(n => rev[n][0] < GAPS.length && !isDue(n));
+  const kept = mine.filter(n => rev[n][0] >= GAPS.length).length;
+  $("#due-n").textContent = due.length; $("#due-n").classList.toggle("hot", !!due.length);
+  const next = later.map(n => rev[n][1]).sort()[0], parts = [];
+  if (due.length) parts.push("Solve each one again without looking at your old code, then say how it went.");
+  else if (later.length) parts.push(`Nothing due today. Next up: ${plural(later.filter(n => rev[n][1] === next).length, "question")} on ${nice(next)}.`);
+  else parts.push("Nothing scheduled yet. Tick a question and it comes back here after 3, 7 and 21 days, so you solve it again before you forget it.");
+  if (due.length && later.length) parts.push(`${later.length} more scheduled for later.`);
+  if (kept) parts.push(`${plural(kept, "question")} passed all three reviews.`);
+  $("#due-note").textContent = parts.join(" ");
+  const box = $("#due-list"); box.innerHTML = "";
+  due.slice(0, dueAll ? due.length : 5).forEach(n => {
+    const q = BY_NUM.get(n), r = el("div", "row");
+    r.innerHTML = `<span class="num">#${n}</span><a href="https://leetcode.com/problems/${slug(q.title)}/" target="_blank" rel="noopener">${esc(q.title)}</a>` +
+      `<span class="tag">Review ${rev[n][0] + 1} of ${GAPS.length}</span><span class="d ${q.d}">${DIFF[q.d]}</span>`;
+    const yes = el("button", "btn sm good", "Solved it again"), no = el("button", "btn sm", "Forgot");
+    yes.title = rev[n][0] + 1 < GAPS.length ? `Comes back in ${GAPS[rev[n][0] + 1]} days` : "Last review, it will not come back";
+    no.title = `Starts over, comes back in ${GAPS[0]} days`;
+    yes.onclick = () => review(n, true, yes); no.onclick = () => review(n, false, no);
+    r.append(yes, no); box.append(r);
+  });
+  const more = $("#due-more"); more.hidden = due.length <= 5; more.textContent = dueAll ? "Show fewer" : `Show all ${due.length}`;
+}
+$("#due-more").onclick = () => { dueAll = !dueAll; renderDue(); };
+
+// ---------- guess the pattern ----------
+let tally = [0, 0];
+function deal() {
+  const term = $("#q").value.trim().toLowerCase();
+  const pool = ALL.filter(x => (!F.d || x.d === F.d) && (!F.p || !x.prem) && statusOK(x.n) && (!term || `${x.n} ${x.title}`.toLowerCase().includes(term)));
+  const hand = shuffle(pool).slice(0, 20), box = $("#g-list"); box.innerHTML = ""; tally = [0, 0]; score();
+  $("#g-note").textContent = pool.length ? `${hand.length} random question${hand.length === 1 ? "" : "s"} out of the ${pool.length} that match your filters. Name the pattern in your head, then reveal it.`
+    : "Nothing matches those filters. Clear the search or pick “All”.";
+  hand.forEach(x => {
+    const r = makeRow(x.q, ""), rv = el("button", "btn sm", "Reveal pattern");
+    rv.onclick = () => {
+      const out = el("div", "reveal", WHERE.get(x.n).map(g => `<span class="way">${esc(g[0])}${g[1] !== g[0] ? " · " + esc(g[1]) : ""} · <b>${esc(g[2])}</b> ${links(g)}</span>`).join(""));
+      const yes = el("button", "btn sm good", "I guessed it"), no = el("button", "btn sm", "I missed it");
+      const mark = i => { tally[i]++; yes.remove(); no.remove(); score(); };
+      yes.onclick = () => mark(0); no.onclick = () => mark(1);
+      out.append(yes, no); rv.remove(); r.append(out);
+    };
+    r.querySelector(".star").before(rv); box.append(r);
+  });
+  $$("#g-list .row").forEach(paint);
+}
+function score() { const n = tally[0] + tally[1], s = $("#g-score"); s.hidden = !n; s.textContent = `Guessed ${tally[0]} of ${n}`; }
+function setGuess(on) {
+  guessing = on; document.body.classList.toggle("guess", on); $("#guess").hidden = !on;
+  const c = $(".chip[data-f=g]"); c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); c.textContent = on ? "Show patterns" : "Hide patterns";
+  if (on) deal();
+}
+$("#g-new").onclick = deal;
 
 // ---------- filters, search, theme, random pick ----------
 $("#filters").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; const f = c.dataset.f;
+  if (f === "g") return setGuess(!guessing);
   if (f === "p") { F.p = F.p ? "" : "free"; c.classList.toggle("on", !!F.p); c.setAttribute("aria-pressed", !!F.p); }
   else { F[f] = c.dataset.v; $$(`.chip[data-f=${f}]`).forEach(x => x.classList.toggle("on", x === c)); }
-  refresh(); };
-$("#q").addEventListener("input", refresh);
+  if (guessing) deal(); refresh(); };
+$("#q").addEventListener("input", () => { if (guessing) deal(); refresh(); });
 addEventListener("keydown", e => { const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
   if (e.key === "/" && !typing) { e.preventDefault(); $("#q").focus(); }
-  else if (e.key === "Escape" && e.target === $("#q")) { $("#q").value = ""; refresh(); } });
+  else if (e.key === "Escape" && e.target === $("#q")) { $("#q").value = ""; if (guessing) deal(); refresh(); } });
 const root = document.documentElement;
 root.dataset.theme = store.get("dsa-sheet-theme", null) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 $("#theme").onclick = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; store.set("dsa-sheet-theme", root.dataset.theme); };
 $("#pick").onclick = () => {
-  const pool = $$(".row").filter(r => !r.hidden && !r.closest(".sec").hidden && !solved.has(+r.dataset.n));
+  const pool = $$("#list .row").filter(r => !r.hidden && !r.closest(".sec").hidden && !solved.has(+r.dataset.n));
   if (!pool.length) { $("#pick").textContent = "Nothing left to pick"; setTimeout(() => $("#pick").textContent = "🎲 Pick one for me", 1500); return; }
   const r = pool[Math.random() * pool.length | 0]; r.closest(".sec").open = true;
   r.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }); r.classList.add("flash"); setTimeout(() => r.classList.remove("flash"), 1800);
@@ -365,45 +615,65 @@ $("#pick").onclick = () => {
 // ---------- LeetCode sync ----------
 const dlg = $("#dlg");
 const openSync = () => { $("#user").value = store.get("dsa-sheet-user", ""); dlg.showModal(); };
-$("#sync").onclick = $("#sync-top").onclick = openSync; $("#dlg-x").onclick = () => dlg.close();
+$("#sync-opt").onclick = openSync; $("#dlg-x").onclick = () => dlg.close();
 const say = (id, cls, html) => { const m = $(id); m.hidden = false; m.className = "msg " + cls; m.innerHTML = html; };
-function apply(nums, user) {                          // tick everything in nums that is on this sheet; returns [on sheet, newly ticked]
+// tick everything in nums that is on this sheet; `when` (LC number → day solved) also schedules revision. Returns [on sheet, newly ticked]
+function apply(nums, user, when) {
   const here = [...new Set(nums)].filter(n => BY_NUM.has(n)), fresh = here.filter(n => !solved.has(n));
-  fresh.forEach(n => { solved.add(n); synced.add(n); });
-  store.set(SKEY, [...solved]); store.set("dsa-sheet-synced", [...synced]); store.set("dsa-sheet-last", { at: Date.now(), user });
+  fresh.forEach(n => { solved.add(n); synced.add(n);
+    if (when) { const day = when.get(n) || today(); worked(n, day); rev[n] = [0, addDays(day, GAPS[0])]; } });
+  save(); store.set("dsa-sheet-last", { at: Date.now(), user });
   refresh(); if (fresh.length) burst($("#ring"), 40);
   return [here.length, fresh.length];
 }
-// LeetCode sends no CORS headers, so a page cannot ask it directly; these public mirrors relay the same public profile data.
-const MIRRORS = [
+// LeetCode sends no CORS headers, so a page cannot ask it directly. Each source returns { total, recent: [{ slug, at }] } for a username.
+const SOURCES = [
   u => fetch(`https://leetcode-api-faisalshohag.vercel.app/${encodeURIComponent(u)}`).then(r => r.json()).then(j => {
     if (j.errors || !Array.isArray(j.recentSubmissions)) throw new Error(j.errors ? "nouser" : "bad");
-    return { total: j.totalSolved, slugs: j.recentSubmissions.filter(s => s.statusDisplay === "Accepted").map(s => s.titleSlug) }; }),
+    return { total: j.totalSolved, recent: j.recentSubmissions.filter(s => s.statusDisplay === "Accepted").map(s => ({ slug: s.titleSlug, at: +s.timestamp * 1000 })) }; }),
   u => fetch(`https://alfa-leetcode-api.onrender.com/${encodeURIComponent(u)}/acSubmission?limit=20`).then(r => { if (!r.ok) throw new Error("bad"); return r.json(); }).then(j => {
     if (j.errors) throw new Error("nouser"); if (!Array.isArray(j.submission)) throw new Error("bad");
-    return { total: null, slugs: j.submission.map(s => s.titleSlug) }; }),
+    return { total: null, recent: j.submission.map(s => ({ slug: s.titleSlug, at: +s.timestamp * 1000 })) }; }),
 ];
+if (RELAY) SOURCES.unshift(u => fetch(`${RELAY.replace(/\/+$/, "")}/${encodeURIComponent(u)}`).then(async r => {
+  const j = await r.json().catch(() => ({}));
+  if (j.error === "nouser") throw new Error("nouser"); if (!r.ok || !Array.isArray(j.recent)) throw new Error("bad");
+  return j; }));
+const cleanUser = v => v.trim().replace(/^@|^https?:\/\/leetcode\.com\/(u\/)?|\/$/g, "");
+async function quickSync(u) {
+  let res = null, why = "";
+  for (const src of SOURCES) { try { res = await src(u); break; } catch (err) { why = err.message; if (why === "nouser") break; } }
+  if (!res) return { bad: true, html: why === "nouser" ? `LeetCode has no user called <b>${esc(u)}</b>. Check the spelling.`
+    : "Could not reach LeetCode’s public data right now. Check your connection and try again, or use the full import in Sync options." };
+  store.set("dsa-sheet-user", u);
+  const when = new Map(), nums = [];
+  res.recent.forEach(s => { const n = BY_SLUG.get(s.slug); if (!n) return; nums.push(n); if (!when.has(n)) when.set(n, key(s.at > 0 ? s.at : Date.now())); });
+  const [here, fresh] = apply(nums, u, when), n = new Set(res.recent.map(s => s.slug)).size;
+  return { html: `Checked <b>${esc(u)}</b>’s ${n} most recent accepted problem${n === 1 ? "" : "s"}: <b>${here}</b> ${here === 1 ? "is" : "are"} on this sheet, <b>${fresh}</b> newly ticked.` +
+    (res.total > n && !store.get("dsa-sheet-full", false) ? ` Your profile shows ${res.total} solved in total, so run the full import once (Sync options) to bring in the rest.` : "") };
+}
+// one tap: with a remembered username the Sync buttons fetch straight away
+async function tapSync(e) {
+  const u = store.get("dsa-sheet-user", ""); if (!u) return openSync();
+  const b = e.currentTarget, was = b.textContent; b.disabled = true; b.textContent = "Syncing…";
+  const r = await quickSync(u); b.disabled = false; b.textContent = was; refresh(); toast(r.html, r.bad);
+}
+$("#sync").onclick = $("#sync-top").onclick = tapSync;
 $("#u-form").onsubmit = async e => {
   e.preventDefault();
-  const u = $("#user").value.trim().replace(/^@|^https?:\/\/leetcode\.com\/(u\/)?|\/$/g, "");
+  const u = cleanUser($("#user").value);
   if (!/^[\w.\-]{1,40}$/.test(u)) return say("#u-msg", "bad", "That does not look like a LeetCode username. Use the name from your profile link, e.g. leetcode.com/u/<b>your-name</b>.");
   const go = $("#u-go"); go.disabled = true; go.textContent = "Syncing…"; say("#u-msg", "", "Asking LeetCode…");
-  let res = null, why = "";
-  for (const m of MIRRORS) { try { res = await m(u); break; } catch (err) { why = err.message; if (why === "nouser") break; } }
-  go.disabled = false; go.textContent = "Sync";
-  if (!res) return say("#u-msg", "bad", why === "nouser" ? `LeetCode has no user called <b>${esc(u)}</b>. Check the spelling.`
-    : "Could not reach LeetCode’s public data right now. Check your connection and try again, or use the full import below.");
-  store.set("dsa-sheet-user", u);
-  const [here, fresh] = apply(res.slugs.map(s => BY_SLUG.get(s)).filter(Boolean), u), n = new Set(res.slugs).size;
-  say("#u-msg", "ok", `Checked <b>${esc(u)}</b>’s ${n} most recent accepted problem${n === 1 ? "" : "s"}: <b>${here}</b> ${here === 1 ? "is" : "are"} on this sheet, <b>${fresh}</b> newly ticked.` +
-    (res.total > n ? ` Your profile shows ${res.total} solved in total, so run the full import once to bring in the rest.` : ""));
+  const r = await quickSync(u); go.disabled = false; go.textContent = "Sync"; refresh();
+  say("#u-msg", r.bad ? "bad" : "ok", r.html);
 };
+$("#forget").onclick = () => { localStorage.removeItem("dsa-sheet-user"); $("#user").value = ""; $("#u-msg").hidden = true; refresh(); };
 function importText(text) {
   let j; try { j = JSON.parse(text); } catch { return say("#f-msg", "bad", "That is not the LeetCode list. Make sure you copied the whole page, from the first <b>{</b> to the last <b>}</b>."); }
   if (!j || !Array.isArray(j.stat_status_pairs)) return say("#f-msg", "bad", "That is JSON, but not the page from step 1.");
   if (!j.user_name) return say("#f-msg", "bad", "You were not logged in when you opened that page, so it has no solved list. Log in to LeetCode, reload the link, and copy again.");
   const nums = j.stat_status_pairs.filter(p => p.status === "ac").map(p => p.stat.frontend_question_id);
-  store.set("dsa-sheet-user", j.user_name); $("#user").value = j.user_name;
+  store.set("dsa-sheet-user", j.user_name); store.set("dsa-sheet-full", true); $("#user").value = j.user_name;
   const [here, fresh] = apply(nums, j.user_name);
   say("#f-msg", "ok", `Imported <b>${esc(j.user_name)}</b>: ${nums.length} solved on LeetCode, <b>${here}</b> of them on this sheet, <b>${fresh}</b> newly ticked.`);
 }

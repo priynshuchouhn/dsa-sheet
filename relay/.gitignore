@@ -1,0 +1,4 @@
+# local files the wrangler tool creates when you deploy
+.wrangler/
+node_modules/
+.dev.vars
