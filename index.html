@@ -314,6 +314,25 @@
     document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", first) : first();
   })();
 </script>
+<!-- extras:start -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  .xrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 18px; margin: 26px 0 0; color: var(--soft); font-size: 13.5px; }
+  .xrow a, .xrow button { display: inline-flex; align-items: center; min-height: 40px; padding: 0; border: 0; background: none; color: var(--blue); font: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  .xrow [hidden] { display: none; }
+  #x-app[hidden], #x-all[hidden] { display: none; }
+  #xtoast { position: fixed; z-index: 90; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(92vw, 420px); padding: 12px 18px; border-radius: 12px; background: #14203a; color: #fff; font: 500 14.5px/1.45 var(--sans); box-shadow: 0 8px 28px rgba(0,0,0,.3); }
+  #xtoast[hidden] { display: none; }
+  #sheet { position: absolute; left: -9999px; top: 0; width: 192mm; }
+  @page { size: A4; margin: 9mm; }
+  @media print {
+    html.sheeted, html.sheeted body { display: block !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
+    html.sheeted body > :not(#sheet) { display: none !important; } html.sheeted #sheet { position: static; }
+  }
+</style>
+<!-- extras:end -->
 </head>
 <body>
 <!-- seo:noscript:start (read by crawlers and assistants that do not run scripts; hidden in a normal browser) -->
@@ -785,5 +804,195 @@ $("#file").onchange = e => { readFile(e.target.files[0]); e.target.value = ""; }
 
 refresh();
 </script>
+<!-- extras:start -->
+<script>
+// Offline use, one-page printouts and "Report a mistake". The same block is used on every page.
+(() => {
+  const PAGE = {"folder": "dsa-sheet", "name": "DSA Pattern Sheet", "kind": "sheet"};                                             // { folder, name, kind }
+  const SITE = "https://priynshuchouhn.github.io/", root = document.documentElement;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const safe = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const toast = mk("p"); toast.id = "xtoast"; toast.hidden = true; toast.setAttribute("role", "status"); document.body.append(toast);
+  let timer; const say = (t, ms = 5000) => { toast.textContent = t; toast.hidden = false; clearTimeout(timer); timer = setTimeout(() => toast.hidden = true, ms); };
+  const inApp = /Instagram|FBAN|FBAV|LinkedInApp/i.test(navigator.userAgent);       // these small browsers cannot print or install
+  const onApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const asApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+  // ---------- offline ----------
+  const canSave = "serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:";
+  const settle = reg => new Promise((ok, no) => {
+    const w = reg.installing || reg.waiting || reg.active; if (!w || w.state === "activated") return ok(reg);
+    w.addEventListener("statechange", () => w.state === "activated" ? ok(reg) : w.state === "redundant" && no(new Error("not saved")));
+  });
+  const keep = folder => navigator.serviceWorker.register(`../${folder}/sw.js`, { scope: `../${folder}/` }).then(settle);
+  let saved = false;
+  if (canSave) addEventListener("load", () => keep(PAGE.folder).then(() => { saved = true; document.querySelectorAll(".x-saved").forEach(e => e.hidden = false); }, () => {}));
+
+  // ---------- install ----------
+  let ask = null;
+  const showInstall = () => document.querySelectorAll(".x-install").forEach(b => b.hidden = asApp || !(ask || (onApple && !inApp)));
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; showInstall(); });
+  addEventListener("appinstalled", () => { ask = null; showInstall(); say("Installed. Look for it on your home screen."); });
+  async function install() {
+    if (ask) { const a = ask; ask = null; a.prompt(); await a.userChoice; showInstall(); }
+    else say("Tap the Share button of your browser, then “Add to Home Screen”.", 9000);
+  }
+
+  // ---------- report a mistake ----------
+  function reportLink(topic, hash) {
+    const url = SITE + PAGE.folder + "/" + (hash ? "#" + hash : "");
+    const body = `**Where:** ${PAGE.name}${topic ? " → " + topic : ""}\n**Link:** ${url}\n\n**What is wrong?**\n\n\n**What should it say?**\n\n`;
+    const a = mk("a", "x-report", topic ? "Report a mistake in this topic" : "Report a mistake");
+    a.href = `https://github.com/priynshuchouhn/${PAGE.folder}/issues/new?title=${encodeURIComponent("Mistake: " + (topic || PAGE.name))}&body=${encodeURIComponent(body)}`;
+    a.target = "_blank"; a.rel = "noopener"; a.title = "Opens GitHub. You need a free GitHub account.";
+    return a;
+  }
+  function row(topic, hash) {
+    const r = mk("div", "xrow"); r.append(reportLink(topic, hash));
+    if (!topic) {
+      if (PAGE.kind !== "shelf") r.prepend(Object.assign(mk("a", "", "All guides"), { href: "../resources/" + (location.protocol === "file:" ? "index.html" : "") }));
+      if (PAGE.kind !== "shelf") { const b = mk("button", "x-install", "Install as an app"); b.type = "button"; b.onclick = install; r.append(b); }
+      const s = mk("span", "x-saved", "✓ Works offline"); s.hidden = !saved; r.append(s);
+    }
+    return r;
+  }
+
+  // ---------- one-page printout ----------
+  const SHEET_CSS = `
+  :host { all: initial; }
+  .page { width: 192mm; -webkit-text-size-adjust: none; text-size-adjust: none; color: #14203a; background: #fff; font: 400 8.4pt/1.36 "Archivo", Arial, sans-serif; text-align: left; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page * { margin: 0; padding: 0; box-sizing: border-box; font: inherit; } .page [hidden] { display: none; } .page a { color: inherit; text-decoration: none; }
+  .page .hd { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; padding-bottom: 1.6mm; margin-bottom: 2.4mm; border-bottom: .8mm solid hsl(var(--sh, 222) 65% 42%); }
+  .page .hd h1 { font-size: 17pt; line-height: 1.1; font-weight: 750; } .page .hd p { margin-top: .8mm; font-size: 9pt; color: #45526b; }
+  .page .hd small { flex: none; text-align: right; font-size: 7.5pt; color: #45526b; }
+  .page .cols { columns: 2; column-gap: 6mm; }
+  .page h2 { margin: 2.2mm 0 1mm; font-size: 1.16em; font-weight: 750; color: hsl(var(--sh, 222) 65% 34%); break-after: avoid; } .page .cols > :first-child > h2:first-child, .page .cols > h2:first-child { margin-top: 0; }
+  .page h3, .page h4 { margin: 1.2mm 0 .5mm; font-weight: 700; break-after: avoid; }
+  .page p, .page ul, .page ol, .page dl, .page table, .page pre { margin-bottom: 1.1mm; }
+  .page ul, .page ol { padding-left: 4mm; list-style: disc; } .page ol { list-style: decimal; } .page li { display: list-item; } .page li, .page dl div, .page tr, .page .q { break-inside: avoid; }
+  .page b, .page strong, .page dt, .page th { font-weight: 700; } .page em, .page i { font-style: normal; } .page mark { background: #ffee8c; }
+  .page code, .page pre { font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: .86em; } .page dt, .page dd { display: inline; } .page dt::after { content: ": "; } .page dl div { margin-bottom: .4mm; }
+  .page pre { padding: 1.2mm 1.6mm; background: #f1f4fa; border-radius: 1mm; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.3; } .page pre code { font-size: 1em; }
+  .page .cap { margin-bottom: .3mm; font-size: .86em; font-weight: 700; color: #45526b; }
+  .page table { width: 100%; border-collapse: collapse; } .page th, .page td { padding: .5mm 1mm; border: .2mm solid #c6cfdf; text-align: left; vertical-align: top; overflow-wrap: break-word; } .page td code, .page .tight td, .page .tight th { overflow-wrap: anywhere; } .page th { background: #eef2f9; }
+  .page .note { padding-left: 1.6mm; border-left: .7mm solid #e8c51a; } .page .q { margin-bottom: .8mm; } .page .q p { margin: 0; } .page .more { font-size: .9em; color: #45526b; }
+  .page .ft { margin-top: 2mm; padding-top: 1mm; border-top: .2mm solid #c6cfdf; font-size: 7pt; color: #45526b; }
+  .page.c1 .long, .page.c2 .code, .page.c3 .code, .page.c4 .code, .page.c5 .code, .page.c3 .deep, .page.c4 .q p + p, .page.c4 .deep, .page.c5 .qs, .page.c5 .pr { display: none; }
+`;
+  let sheet = null;
+  const list = (tag, a) => `<${tag}>${a.map(x => `<li>${md(x)}</li>`).join("")}</${tag}>`;
+  const code = (src, cap) => `<div class="code${src.split("\n").length > 12 ? " long" : ""}">${cap ? `<p class="cap">${safe(cap)}</p>` : ""}<pre>${safe(src)}</pre></div>`;
+  const pairs = a => `<dl>${a.map(([k, v]) => `<div><dt>${md(k)}</dt><dd>${md(v)}</dd></div>`).join("")}</dl>`;
+  function part(b) {                                                  // the same blocks as on screen, in a compact form
+    if (b.p) return `<p class="pr">${md(b.p)}</p>`;
+    if (b.note) return `<p class="note">${md(b.note)}</p>`;
+    if (b.sub) return `<h3>${md(b.sub)}</h3>`;
+    if (b.ul) return list("ul", b.ul);
+    if (b.ol) return list("ol", b.ol);
+    if (b.flow) return `<p>${b.cap ? `<b>${md(b.cap)}:</b> ` : ""}${b.flow.map(x => md([].concat(x).join(": "))).join(" → ")}</p>`;
+    if (b.say) return `<p class="note"><b>${safe(b.cap || (b.bad ? "Weak answer" : "Sample answer"))}:</b> ${md(b.say)}</p>`;
+    if (b.facts) return `<p>${b.facts.map(([k, v]) => `${md(k)}: <b>${md(v)}</b>`).join(" · ")}</p>`;
+    if (b.terms) return pairs(b.terms);
+    if (b.ann) return pairs(b.ann);
+    if (b.cls) return `<ul>${b.cls.map(([n, k, m]) => `<li><b>${safe(n)}</b>${k ? ` (${safe(k)})` : ""}: ${(m || []).map(safe).join(", ")}</li>`).join("")}</ul>`;
+    if (b.tb) { const mono = b.tb.mono || [], cell = (c, j) => mono.includes(j) ? `<code>${safe(c)}</code>` : md(c ?? "");
+      return `<table>${b.tb.hd && b.tb.hd.some(Boolean) ? `<tr>${b.tb.hd.map(h => `<th>${md(h)}</th>`).join("")}</tr>` : ""}${b.tb.rows.map(r => `<tr>${r.map((c, j) => `<td>${cell(c, j)}</td>`).join("")}</tr>`).join("")}</table>`; }
+    if (b.pat) { const p = b.pat; return `<h4>${safe(p.t)}${p.for ? ` (${safe(p.for)})` : ""}</h4>${p.p ? `<p class="pr">${md(p.p)}</p>` : ""}${p.use ? `<p><b>Use:</b> ${md(p.use)}</p>` : ""}${p.facts ? part({ facts: p.facts }) : ""}${p.ol ? list("ol", p.ol) : ""}${p.code ? code(p.code) : ""}`; }
+    if (b.qa) return `<div class="qs">${b.qa.map(([q, a, d]) => `<div class="q${d === 2 ? " deep" : ""}"><p><b>${md(q)}</b></p><p>${md(a)}</p></div>`).join("")}</div>`;
+    if (b.code) return code(b.code, b.cap);
+    return "";
+  }
+  function onlyQuestions(sec) { return sec.b.every(b => b.qa || b.problems); }
+  function build(o) {                                                 // o: { title, gist, info, hash, hue, html }
+    sheet?.remove(); sheet = mk("div"); sheet.id = "sheet"; sheet.setAttribute("aria-hidden", "true");
+    const url = SITE.slice(8) + PAGE.folder + "/#" + o.hash;
+    const page = mk("div", "page"); sheet.attachShadow({ mode: "open" }).append(mk("style", "", SHEET_CSS), page);   // the page's own styles stay out
+    page.innerHTML = `<div class="hd"><div><h1>${safe(o.title)}</h1><p>${o.gist}</p></div><small>${safe(PAGE.name)}<br>${safe(o.info)}</small></div><div class="cols">${o.html}</div><p class="ft">Designed by Priyanshu Chouhan · <span class="more"></span>${safe(url)}</p>`;
+    if (o.hue != null) page.style.setProperty("--sh", o.hue);
+    document.body.append(sheet); root.classList.add("sheeted");
+    const max = page.offsetWidth / 192 * 272, more = page.querySelector(".more"), cols = page.querySelector(".cols");   // A4 height minus margins and a little air
+    // leave out the least important things first, until everything fits on one page
+    for (const [cut, pt] of [[0, 11], [0, 10.2], [0, 9.4], [0, 8.4], [0, 7.6], [1, 8.4], [1, 7.6], [2, 8.4], [2, 7.6], [3, 8.4], [3, 7.6], [4, 8.4], [4, 7.6], [5, 8.4], [5, 7.6], [5, 7], [5, 6.4], [5, 5.8]]) {
+      page.className = "page c" + cut; page.style.fontSize = pt + "pt"; sheet.dataset.fit = cut + "/" + pt;
+      more.textContent = cut ? "Shortened to fit one page. Everything is at " : "";
+      for (const d of cols.children) if (d.tagName === "DIV") { d.hidden = false; d.hidden = ![...d.children].some(e => e.tagName !== "H2" && e.offsetHeight); }    // no lonely headings
+      const room = (cols.clientWidth - page.offsetWidth / 32) / 2 + 1;                                  // one column; the gap is 6 of 192 mm
+      cols.querySelectorAll("table").forEach(t => { t.className = ""; if (t.offsetWidth > room) t.className = "tight"; });
+      if (page.offsetHeight <= max && cols.scrollWidth <= cols.clientWidth + 1) return sheet;
+    }
+    sheet.dataset.fit = "none"; return sheet;
+  }
+  function openTopic() {                                              // the topic on screen in a revision guide
+    if (PAGE.kind !== "guide" || !document.querySelector("#stage .hero")) return null;
+    return T.find(t => t.id === decodeURIComponent(location.hash.slice(1))) || null;
+  }
+  const topicSheet = t => build({ title: t.t, gist: md(t.gist), info: `Topic ${t.i + 1} of ${T.length}`, hash: t.id, hue: t.h,
+    html: t.s.map(s => `<div${onlyQuestions(s) ? ' class="qs"' : ""}><h2>${safe(s.h)}</h2>${s.b.map(part).join("")}</div>`).join("") });
+  function sectionSheet(sec) {                                        // a topic of the cheatsheet
+    const c = sec.cloneNode(true), title = c.querySelector("h2"), gist = c.querySelector(".spot"), no = title.querySelector("span").textContent;
+    title.querySelector("span").remove(); const name = title.textContent.trim();
+    c.querySelectorAll(".video, .first, .xrow, h2").forEach(e => e.remove()); gist?.remove();
+    c.querySelectorAll("pre").forEach(p => p.classList.add("keep")); c.querySelectorAll("span").forEach(s => s.before(" "));
+    c.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+    c.querySelectorAll("dl").forEach(d => [...d.querySelectorAll("dt")].forEach(t => { const w = mk("div"); t.before(w); w.append(t); if (w.nextElementSibling?.tagName === "DD") w.append(w.nextElementSibling); }));
+    c.querySelectorAll("[class]").forEach(e => e.removeAttribute("class"));
+    return build({ title: name, gist: gist ? gist.innerHTML : "", info: `Topic ${no} of 25`, hash: sec.id, html: c.innerHTML });
+  }
+  function print(made, name) {
+    if (inApp) return say("This browser cannot print. Open the page in Chrome or Safari and try again.", 7000);
+    const old = document.title; document.title = `${name} - ${PAGE.name}`;               // becomes the name of the PDF
+    const go = () => { window.print(); setTimeout(() => document.title = old, 1500); };
+    document.fonts?.status === "loading" ? document.fonts.ready.then(go) : go();
+  }
+  const clear = () => { sheet?.remove(); sheet = null; root.classList.remove("sheeted"); };
+  addEventListener("beforeprint", () => { const t = openTopic(); if (t && !sheet) topicSheet(t); });     // Ctrl/Cmd + P too
+  addEventListener("hashchange", clear);
+
+  // ---------- put it on the page ----------
+  if (PAGE.kind === "guide") {
+    const view = document.getElementById("stage");
+    const dress = () => {
+      if (view.querySelector(".xrow")) return;
+      const t = openTopic(), acts = t && view.querySelector(".hero .acts"), end = view.querySelector(".credit");
+      if (!t && sheet) clear();
+      if (acts) { const b = mk("button", "btn x-print", "Print / PDF"); b.type = "button"; b.onclick = e => { e.stopPropagation(); topicSheet(t); print(sheet, t.t); }; acts.append(b); }
+      if (end) end.before(row(t?.t, t?.id)); showInstall();
+    };
+    new MutationObserver(dress).observe(view, { childList: true }); dress();
+  } else if (PAGE.kind === "cheatsheet") {
+    document.querySelectorAll("section.topic").forEach(sec => {
+      const name = sec.querySelector("h2").lastChild.textContent.trim(), r = row(name, sec.id), b = mk("button", "x-print", "Print / PDF");
+      b.type = "button"; b.onclick = () => print(sectionSheet(sec), name); r.prepend(b); sec.append(r);
+    });
+    document.querySelector("footer").before(row());
+  } else (document.querySelector("[data-analytics-choices]").closest("p")).before(row());
+
+  // ---------- the bookshelf can save every page at once ----------
+  if (PAGE.kind === "shelf") {
+    const all = document.getElementById("x-all"), inst = document.getElementById("x-app"); inst.onclick = install;
+    const folders = [...document.querySelectorAll(".book a")].map(a => a.getAttribute("href").split("/")[1]);
+    if (canSave) {
+      all.hidden = false;
+      const have = async () => { const r = await navigator.serviceWorker.getRegistrations(); return folders.filter(f => r.some(x => x.active && x.scope.endsWith(`/${f}/`))); };
+      const label = async () => { const n = (await have()).length; all.textContent = n === folders.length ? "✓ All saved for offline" : n ? `Save all for offline (${n}/${folders.length})` : "Save all for offline"; };
+      const fresh = reg => new Promise((ok, no) => { const c = new MessageChannel(); const t = setTimeout(no, 30000, new Error("slow")); c.port1.onmessage = e => { clearTimeout(t); e.data === "ok" ? ok() : no(new Error("not saved")); }; reg.active.postMessage("refresh", [c.port2]); });
+      const saveAll = async quiet => {
+        if (all.disabled) return; all.disabled = true;
+        const old = await have(), todo = [...folders]; let done = 0, bad = 0;
+        await Promise.all([1, 2, 3, 4].map(async () => { for (let f; f = todo.shift();) {
+          try { const reg = await keep(f); if (old.includes(f)) await fresh(reg); done++; } catch { bad++; }
+          all.textContent = `Saving ${done + bad} of ${folders.length}…`; } }));
+        all.disabled = false; await label();
+        if (bad) say(`${bad} of ${folders.length} could not be saved. Check your internet and try again.`); else if (!quiet) say("Saved. Every guide and sheet now opens without internet.");
+        return bad;
+      };
+      all.onclick = () => saveAll(); label();
+      if (asApp && navigator.onLine) have().then(h => h.length < folders.length && saveAll(true));    // installed: save everything without asking
+    }
+  }
+  showInstall();
+})();
+</script>
+<!-- extras:end -->
 </body>
 </html>
