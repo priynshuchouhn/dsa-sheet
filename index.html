@@ -331,6 +331,42 @@
     html.sheeted, html.sheeted body { display: block !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
     html.sheeted body > :not(#sheet) { display: none !important; } html.sheeted #sheet { position: static; }
   }
+  .xf-src { display: none !important; }
+  .xf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 10px; font: 500 14.5px/1.3 var(--sans); }
+  .xf button, #xdrawer button { font: inherit; color: inherit; cursor: pointer; } .xf svg, #xdrawer svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .xf.xf-bar { max-width: 1040px; margin: 0 auto; padding: 0 20px 12px; }
+  .xf.xf-shelf { justify-content: center; margin: 26px 0 0; padding-top: 22px; border-top: 1px solid var(--line); }
+  .xf-seg { display: inline-flex; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--line) 62%, var(--wash)); }
+  .xf-seg button { min-height: 36px; padding: 6px 16px; border: 0; border-radius: 9px; background: none; color: var(--soft); white-space: nowrap; }
+  .xf-seg button:hover { color: var(--ink); } .xf-seg button[aria-checked=true] { background: var(--paper); color: var(--ink); font-weight: 650; box-shadow: 0 1px 3px rgba(10,18,36,.18); }
+  .xf-seg small, .xf-pop small, #xdrawer .opt small { margin-left: 6px; font: 500 12px var(--mono); color: var(--soft); }
+  .xf-dd { position: relative; }
+  .xf-dd > button, .xf-open { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 7px 12px 7px 14px; border: 1.5px solid var(--line); border-radius: 11px; background: var(--paper); white-space: nowrap; }
+  .xf-dd > button:hover, .xf-open:hover { border-color: var(--blue); } .xf-dd > button span { color: var(--soft); } .xf-dd > button b { font-weight: 650; }
+  .xf-dd.set > button { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 9%, var(--paper)); } .xf-dd > button svg { width: 15px; height: 15px; transition: transform .15s; } .xf-dd > button[aria-expanded=true] svg { transform: rotate(180deg); }
+  .xf-pop { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; min-width: max(100%, 216px); max-height: min(60vh, 440px); overflow-y: auto; padding: 6px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: 0 14px 34px rgba(10,18,36,.24); }
+  .xf-pop[hidden] { display: none; }
+  .xf-pop button { display: flex; align-items: center; width: 100%; min-height: 38px; padding: 6px 12px 6px 8px; border: 0; border-radius: 9px; background: none; text-align: left; white-space: nowrap; }
+  .xf-pop button:hover, .xf-pop button:focus-visible { background: var(--wash); } .xf-pop button[aria-checked=true] { font-weight: 650; } .xf-pop svg { margin-right: 8px; color: var(--blue); } .xf-pop button[aria-checked=false] svg { visibility: hidden; }
+  .xf-line { width: 1px; height: 24px; margin: 0 4px; background: var(--line); }
+  .xf-tg { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 4px 8px; border: 0; background: none; } .xf-tg i, #xdrawer .tg i { flex: none; position: relative; width: 36px; height: 21px; border-radius: 99px; background: color-mix(in srgb, var(--soft) 42%, var(--paper)); transition: background .15s; }
+  .xf-tg i::after, #xdrawer .tg i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: transform .15s; } .xf-tg[aria-checked=true] i, #xdrawer .tg[aria-checked=true] i { background: var(--blue); } .xf-tg[aria-checked=true] i::after, #xdrawer .tg[aria-checked=true] i::after { transform: translateX(15px); }
+  .xf-clear { min-height: 40px; padding: 4px 8px; border: 0; background: none; color: var(--blue) !important; font-weight: 650 !important; text-decoration: underline; text-underline-offset: .2em; }
+  .xf-open { display: none; min-height: 44px; font-weight: 600; } .xf-open em { min-width: 21px; padding: 2px 6px; border-radius: 99px; background: var(--blue); color: var(--on-blue, #fff); font: 650 12px/1.4 var(--sans); text-align: center; } .xf-now { display: none; min-width: 0; flex: 1; overflow: hidden; color: var(--soft); text-overflow: ellipsis; white-space: nowrap; } .xf-open > span { color: var(--soft); font-weight: 500; } .xf-open [hidden] { display: none; }
+  @media (max-width: 720px) {
+    .xf > :not(.xf-open, .xf-now) { display: none; } .xf-open { display: inline-flex; } .xf-now { display: block; } .xf { flex-wrap: nowrap; } .xf.xf-bar { padding: 0 12px 10px; }
+  }
+  #xdrawer { position: fixed; inset: auto 0 0; width: 100%; max-width: 560px; max-height: min(86dvh, 720px); margin: 0 auto; padding: 0; border: 0; border-radius: 22px 22px 0 0; background: var(--paper); color: var(--ink); font: 500 16px/1.35 var(--sans); overflow: hidden; }
+  #xdrawer[open] { display: flex; flex-direction: column; } #xdrawer::backdrop { background: rgba(10,16,30,.55); }
+  #xdrawer header { position: relative; display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 20px 10px 8px 20px; border: 0; background: none; text-align: left; } #xdrawer header::before { content: ""; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 9px; background: var(--line); }
+  #xdrawer h2 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: 0; } #xdrawer h3 { margin: 14px 0 8px; font-size: 14px; font-weight: 650; color: var(--soft); }
+  #xdrawer .x { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; }
+  #xdrawer .in { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 14px; } #xdrawer .one { padding: 5px 10px calc(14px + env(safe-area-inset-bottom)); }
+  #xdrawer .opts { display: flex; flex-wrap: wrap; gap: 8px; } #xdrawer .opts .opt { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); } #xdrawer .opts .opt svg { display: none; } #xdrawer .opts .opt[aria-checked=true] { border-color: var(--blue); background: var(--blue); color: var(--on-blue, #fff); font-weight: 650; }
+  #xdrawer .one .opt { display: flex; align-items: center; width: 100%; min-height: 50px; padding: 8px 12px; border: 0; border-radius: 12px; background: none; text-align: left; } #xdrawer .one .opt svg { margin-left: auto; color: var(--blue); } #xdrawer .one .opt[aria-checked=false] svg { visibility: hidden; } #xdrawer .one .opt[aria-checked=true] { background: var(--wash); font-weight: 650; }
+  #xdrawer .tg { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 54px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; } #xdrawer h3 + .tg, #xdrawer .opts + .tg { margin-top: 18px; } #xdrawer .tg i { width: 44px; height: 26px; } #xdrawer .tg i::after { width: 20px; height: 20px; } #xdrawer .tg[aria-checked=true] i::after { transform: translateX(18px); } #xdrawer .tg small { display: block; color: var(--soft); font-size: 13px; font-weight: 400; }
+  #xdrawer footer { display: flex; gap: 10px; margin: 0; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); } #xdrawer footer button { flex: 1; min-height: 48px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); font-weight: 650; } #xdrawer footer .go { flex: 2; border-color: var(--blue); background: var(--blue); color: var(--on-blue, #fff); } #xdrawer footer button:disabled { opacity: .45; }
+  @media (prefers-reduced-motion: no-preference) { #xdrawer[open] { animation: xup .22s cubic-bezier(.2,.8,.3,1); } #xdrawer[open]::backdrop { animation: xfade .2s; } @keyframes xup { from { transform: translateY(60%); } } @keyframes xfade { from { opacity: 0; } } }
 </style>
 <!-- extras:end -->
 </head>
@@ -969,19 +1005,20 @@ refresh();
 
   // ---------- the bookshelf can save every page at once ----------
   if (PAGE.kind === "shelf") {
-    const all = document.getElementById("x-all"), inst = document.getElementById("x-app"); inst.onclick = install;
+    const all = document.getElementById("x-all"), text = all.querySelector("span"), inst = document.getElementById("x-app"); inst.onclick = install;
     const folders = [...document.querySelectorAll(".book a")].map(a => a.getAttribute("href").split("/")[1]);
     if (canSave) {
       all.hidden = false;
       const have = async () => { const r = await navigator.serviceWorker.getRegistrations(); return folders.filter(f => r.some(x => x.active && x.scope.endsWith(`/${f}/`))); };
-      const label = async () => { const n = (await have()).length; all.textContent = n === folders.length ? "✓ All saved for offline" : n ? `Save all for offline (${n}/${folders.length})` : "Save all for offline"; };
+      const label = async () => { const n = (await have()).length; text.textContent = n === folders.length ? "✓ All saved for offline" : n ? `Save all for offline (${n}/${folders.length})` : "Save all for offline"; };
       const fresh = reg => new Promise((ok, no) => { const c = new MessageChannel(); const t = setTimeout(no, 30000, new Error("slow")); c.port1.onmessage = e => { clearTimeout(t); e.data === "ok" ? ok() : no(new Error("not saved")); }; reg.active.postMessage("refresh", [c.port2]); });
       const saveAll = async quiet => {
         if (all.disabled) return; all.disabled = true;
         const old = await have(), todo = [...folders]; let done = 0, bad = 0;
         await Promise.all([1, 2, 3, 4].map(async () => { for (let f; f = todo.shift();) {
-          try { const reg = await keep(f); if (old.includes(f)) await fresh(reg); done++; } catch { bad++; }
-          all.textContent = `Saving ${done + bad} of ${folders.length}…`; } }));
+          const once = async () => { const reg = await keep(f); if (old.includes(f)) await fresh(reg); };
+          try { await once().catch(() => new Promise(r => setTimeout(r, 1200)).then(once)); done++; } catch { bad++; }       // a second try helps on a weak connection
+          text.textContent = `Saving ${done + bad} of ${folders.length}…`; } }));
         all.disabled = false; await label();
         if (bad) say(`${bad} of ${folders.length} could not be saved. Check your internet and try again.`); else if (!quiet) say("Saved. Every guide and sheet now opens without internet.");
         return bad;
@@ -991,6 +1028,111 @@ refresh();
     }
   }
   showInstall();
+})();
+// Filters: a drawer on phones, a joined switch or dropdowns on larger screens.
+// The page's own filter buttons stay in the document, hidden. Every control here simply presses one of them.
+(() => {
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === "button") e.type = "button"; return e; };
+  const svg = d => { const t = document.createElement("template"); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return t.content.firstChild; };
+  const TICK = "M5 12.500l4.500 4.500L19 7.500", DOWN = "M6 9l6 6 6-6", SLIDERS = "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5", CLOSE = "M6 6l12 12M18 6L6 18";
+  const NAMES = { interview: "Level", "topic-map": "Show", problems: "Topic", bigo: "Growth", "syntax-table": "Type", "annotation-table": "Group" };
+  const MORE = { "Hide patterns": "Guess the pattern before you see it", "Free only": "Leave out LeetCode Premium questions" };
+  const phone = matchMedia("(max-width: 720px)");
+
+  // what the hidden buttons offer: groups to pick one from, and on/off switches
+  function read(src) {
+    const groups = [], flags = [], opt = b => { b.dataset.xl ??= b.textContent.trim(); const m = b.dataset.xl.match(/^(.*?)\s+(\d+)$/); return { b, label: m ? m[1] : b.dataset.xl, n: m && m[2], on: b.classList.contains("on") }; };
+    if (src.classList.contains("filters")) {
+      let name = "";
+      for (const e of src.children) {
+        if (e.tagName === "SPAN") name = e.textContent.trim();
+        else if (e.dataset.f && e.dataset.v !== undefined && e.dataset.f !== "p") { let g = groups.find(g => g.f === e.dataset.f); if (!g) groups.push(g = { f: e.dataset.f, name, opts: [] }); g.opts.push(opt(e)); }
+        else if (e.dataset.f) flags.push(opt(e));
+      }
+    } else groups.push({ name: NAMES[location.hash.slice(1)] || "Show", opts: [...src.children].map(opt) });
+    groups.forEach(g => g.now = g.opts.find(o => o.on) || g.opts[0]);
+    return { groups, flags, active: groups.filter(g => g.now !== g.opts[0]).map(g => g.now.label).concat(flags.filter(f => f.on).map(f => f.label)) };
+  }
+  const reset = src => { const { groups, flags } = read(src); groups.forEach(g => g.now !== g.opts[0] && g.opts[0].b.click()); flags.forEach(f => f.on && f.b.click()); };
+  function option(o, role) { const b = mk("button", "opt"); b.setAttribute("role", role); b.setAttribute("aria-checked", o.on); b.append(mk("span", "", o.label)); if (o.n) b.append(mk("small", "", o.n)); return b; }
+  function arrows(box) {                                              // arrow keys move between the choices
+    box.addEventListener("keydown", e => {
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!step) return;
+      const all = [...box.querySelectorAll("button")], i = all.indexOf(document.activeElement); if (i < 0) return;
+      e.preventDefault(); e.stopPropagation(); all[(i + step + all.length) % all.length].focus();
+    });
+  }
+
+  // ---------- drawer ----------
+  let drawer, source;
+  function openDrawer(src, from) {
+    if (!drawer) {
+      drawer = mk("dialog"); drawer.id = "xdrawer"; drawer.setAttribute("aria-labelledby", "xd-t"); document.body.append(drawer);
+      drawer.addEventListener("click", e => { if (e.target === drawer) drawer.close(); });          // a tap outside
+      drawer.addEventListener("keydown", e => { if (e.key !== "Escape" && e.key !== "Tab") e.stopPropagation(); });    // the page's shortcuts stay quiet
+      drawer.addEventListener("close", () => document.querySelector(".xf-open")?.focus({ preventScroll: true }));
+      let y = null; drawer.addEventListener("touchstart", e => { y = e.target.closest("header") ? e.touches[0].clientY : null; }, { passive: true });
+      drawer.addEventListener("touchend", e => { if (y !== null && e.changedTouches[0].clientY - y > 50) drawer.close(); });         // pull down to close
+    }
+    source = src; fill(); drawer.showModal();
+    drawer.querySelector("[aria-checked=true]")?.focus({ preventScroll: true });
+  }
+  function fill() {
+    const m = read(source), single = m.groups.length === 1 && !m.flags.length, head = mk("header"), t = mk("h2", "", single ? m.groups[0].name : "Filters"), x = mk("button", "x"), body = mk("div", single ? "in one" : "in"), at = drawer.querySelector(".in")?.scrollTop || 0;
+    t.id = "xd-t"; x.setAttribute("aria-label", "Close"); x.append(svg(CLOSE)); x.onclick = () => drawer.close(); head.append(t, x);
+    m.groups.forEach((g, gi) => {
+      const box = single ? body : mk("div", "opts"); box.setAttribute("role", "radiogroup"); box.setAttribute("aria-label", g.name);
+      g.opts.forEach((o, i) => { const b = option(o, "radio"); b.append(svg(TICK));
+        b.onclick = () => { const press = o.b; if (single) { drawer.close(); press.click(); } else { press.click(); fill(); drawer.querySelectorAll(".opts")[gi].children[i].focus({ preventScroll: true }); } }; box.append(b); });
+      arrows(box); if (!single) body.append(mk("h3", "", g.name), box);
+    });
+    m.flags.forEach((f, i) => { const b = mk("button", "tg"), s = mk("span", "", f.label); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", f.on); if (MORE[f.label]) s.append(mk("small", "", MORE[f.label])); b.append(s, mk("i"));
+      b.onclick = () => { f.b.click(); fill(); drawer.querySelectorAll(".tg")[i].focus({ preventScroll: true }); }; body.append(b); });
+    drawer.replaceChildren(head, body);
+    if (!single) { const foot = mk("footer"), c = mk("button", "", "Clear all"), go = mk("button", "go", "Show results"); c.disabled = !m.active.length; c.onclick = () => { reset(source); fill(); drawer.querySelector(".go").focus(); }; go.onclick = () => drawer.close(); foot.append(c, go); drawer.append(foot); }
+    body.scrollTop = at;
+  }
+
+  // ---------- the visible bar ----------
+  let openPop = null;
+  const shut = focus => { if (!openPop) return; const { btn, pop } = openPop; openPop = null; pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (focus) btn.focus(); };
+  addEventListener("pointerdown", e => { if (openPop && !e.target.closest(".xf-dd")) shut(); });
+  addEventListener("keydown", e => { if (openPop && e.key === "Escape") { e.stopPropagation(); shut(true); } }, true);
+  phone.addEventListener("change", () => { shut(); if (drawer?.open && !phone.matches) drawer.close(); });
+
+  function draw(src, bar) {
+    const m = read(src), sheet = src.classList.contains("filters"), refocus = bar.contains(document.activeElement) ? [...bar.querySelectorAll("button")].indexOf(document.activeElement) : -1;
+    shut(); bar.replaceChildren();
+    const o = mk("button", "xf-open"), g0 = m.groups[0]; o.setAttribute("aria-haspopup", "dialog"); o.append(svg(SLIDERS));
+    if (sheet) { o.append("Filters"); if (m.active.length) o.append(mk("em", "", m.active.length)); } else o.append(mk("span", "", g0.name + ":"), g0.now.label + (g0.now.n ? ` (${g0.now.n})` : ""));
+    o.onclick = () => openDrawer(src); bar.append(o); if (sheet) bar.append(mk("div", "xf-now", m.active.length ? m.active.join(" · ") : "Showing everything"));
+    const press = (b, key) => { b.click(); requestAnimationFrame(() => { const now = document.querySelector(".xf"); (now?.querySelector(key) || now?.querySelector("button"))?.focus({ preventScroll: true }); }); };
+    m.groups.forEach((g, gi) => {
+      if (!sheet && g.opts.length <= 4) {
+        const s = mk("div", "xf-seg"); s.setAttribute("role", "radiogroup"); s.setAttribute("aria-label", g.name);
+        g.opts.forEach(x => { const b = option(x, "radio"); b.onclick = () => press(x.b, ".xf-seg [aria-checked=true]"); s.append(b); }); arrows(s); bar.append(s); return;
+      }
+      const d = mk("div", "xf-dd" + (g.now !== g.opts[0] ? " set" : "")), b = mk("button"), pop = mk("div", "xf-pop"); d.dataset.g = gi;
+      b.setAttribute("aria-haspopup", "menu"); b.setAttribute("aria-expanded", "false"); b.append(mk("span", "", g.name), mk("b", "", g.now.label), svg(DOWN)); pop.hidden = true; pop.setAttribute("role", "menu"); pop.setAttribute("aria-label", g.name);
+      g.opts.forEach(x => { const c = option(x, "menuitemradio"); c.prepend(svg(TICK)); c.onclick = () => { shut(); press(x.b, `[data-g="${gi}"] > button`); }; pop.append(c); });
+      b.onclick = () => { const was = openPop?.pop === pop; shut(); if (was) return; pop.hidden = false; b.setAttribute("aria-expanded", "true"); openPop = { btn: b, pop }; pop.querySelector("[aria-checked=true]").focus({ preventScroll: true }); };
+      b.onkeydown = e => { if (e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); if (pop.hidden) b.click(); } };
+      arrows(pop); d.append(b, pop); bar.append(d);
+    });
+    if (m.flags.length) bar.append(mk("div", "xf-line"));
+    m.flags.forEach(f => { const b = mk("button", "xf-tg"); b.setAttribute("role", "switch"); b.setAttribute("aria-checked", f.on); b.append(mk("i"), f.label); if (f.b.title) b.title = f.b.title; b.onclick = () => f.b.click(); bar.append(b); });
+    if (sheet && m.active.length) { const c = mk("button", "xf-clear", "Clear"); c.onclick = () => reset(src); bar.append(c); }
+    if (refocus >= 0) [...bar.querySelectorAll("button")][refocus]?.focus({ preventScroll: true });
+  }
+  function dress(src) {
+    if (src.classList.contains("xf-src")) return;
+    const kind = src.classList.contains("filters") ? " xf-bar" : src.querySelector("[data-show]") ? " xf-shelf" : "", bar = mk("div", "xf" + kind);
+    draw(src, bar); src.classList.add("xf-src"); src.after(bar);
+    if (kind) new MutationObserver(() => draw(src, bar)).observe(src, { subtree: true, attributes: true, attributeFilter: ["class"] });   // kept in step with the page
+  }
+  const all = () => document.querySelectorAll(".filter, .filters").forEach(dress);
+  const view = document.getElementById("stage"); if (view) new MutationObserver(all).observe(view, { childList: true });
+  all();
 })();
 </script>
 <!-- extras:end -->
