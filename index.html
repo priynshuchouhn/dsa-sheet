@@ -367,6 +367,23 @@
   #xdrawer .tg { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 54px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; } #xdrawer h3 + .tg, #xdrawer .opts + .tg { margin-top: 18px; } #xdrawer .tg i { width: 44px; height: 26px; } #xdrawer .tg i::after { width: 20px; height: 20px; } #xdrawer .tg[aria-checked=true] i::after { transform: translateX(18px); } #xdrawer .tg small { display: block; color: var(--soft); font-size: 13px; font-weight: 400; }
   #xdrawer footer { display: flex; gap: 10px; margin: 0; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); } #xdrawer footer button { flex: 1; min-height: 48px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); font-weight: 650; } #xdrawer footer .go { flex: 2; border-color: var(--blue); background: var(--blue); color: var(--on-blue, #fff); } #xdrawer footer button:disabled { opacity: .45; }
   @media (prefers-reduced-motion: no-preference) { #xdrawer[open] { animation: xup .22s cubic-bezier(.2,.8,.3,1); } #xdrawer[open]::backdrop { animation: xfade .2s; } @keyframes xup { from { transform: translateY(60%); } } @keyframes xfade { from { opacity: 0; } } }
+  .xz-in svg, .xz-out svg { display: block; flex: none; width: 18px; height: 18px; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .xz-in.small { display: none; }
+  .xz-out { position: fixed; z-index: 40; top: calc(10px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); display: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px 0 12px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: 600 14px/1 var(--sans); cursor: pointer; box-shadow: 0 4px 14px rgba(10,18,36,.14); transition: opacity .2s, transform .2s; }
+  .xz-out:hover { border-color: var(--blue); } .xz-out.away:not(:focus-visible) { opacity: 0; transform: translateY(-64px); pointer-events: none; }
+  html.xz .xz-out, .xz-out.stay { display: inline-flex; }
+  html.xz :is(.top, #side, .tabs, .zoom, .layout > .side, .skip, .menu, .xrow, .chips, .wrap > .xf, .credit, .an-note, .tip, .hero > .acts, main > .hero, #act, #due, #main > footer, #main > header) { display: none !important; }
+  html.xz body:has(> .shell) .back { display: none !important; }
+  html.xz .layout { display: block; } html.xz #stage { outline: 0; } html.xz .shell #stage { padding-top: 30px; } html.xz #main { padding-top: 0; } html.xz #main > .topic:first-of-type { margin-top: 0; }
+  @media (max-width: 1220px) { html.xz .shell #stage, html.xz body:has(> .top) > main { padding-top: 66px; } }
+  @media (max-width: 720px) {
+    .top .xz-in:not(.small) { display: none; } .meters { align-items: center; }
+    .xz-in.small { display: grid; place-items: center; flex: none; width: 44px; height: 40px; margin: -4px 0; padding: 0; border: 1.5px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--ink); cursor: pointer; }
+    body:has(> .layout) #main { padding-top: 70px !important; } html.xz .top ~ #stage { padding-top: 66px; }
+    .bar ~ .xz-in.small { position: absolute; right: 12px; bottom: 10px; height: 44px; margin: 0; } .top:has(> .xz-in) .xf-bar { padding-right: 66px; }
+  }
+  @media print { .xz-out { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .xz-out { transition: none; } }
 </style>
 <!-- extras:end -->
 </head>
@@ -1133,6 +1150,39 @@ refresh();
   const all = () => document.querySelectorAll(".filter, .filters").forEach(dress);
   const view = document.getElementById("stage"); if (view) new MutationObserver(all).observe(view, { childList: true });
   all();
+})();
+// Focus mode: only the content stays on screen. Button in the header or the F key; Escape or the round button leaves.
+(() => {
+  const root = document.documentElement, view = document.getElementById("stage"), book = document.querySelector(".layout"), head = document.querySelector("header.top");
+  const icon = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? "M6 6l12 12M18 6L6 18" : "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"}"/></svg>`;
+  const out = document.createElement("button"); out.type = "button"; out.className = "xz-out"; out.title = "Leave focus mode (Esc)"; document.body.append(out);
+  const label = () => { const on = root.classList.contains("xz"); out.innerHTML = icon(on) + (on ? "Exit focus" : "Focus"); out.title = on ? "Leave focus mode (Esc)" : "Focus mode: only the content (F)"; };
+  const box = view && getComputedStyle(view).overflowY !== "visible" ? view : null;               // what scrolls: the stage, or the whole page
+  // the piece of content at the top of the screen stays where it is
+  const anchor = () => { const top = head && !root.classList.contains("xz") ? head.getBoundingClientRect().bottom : 0;
+    return [...document.querySelectorAll("#stage h2, #stage h3, #stage p, #stage li, #stage pre, #stage tr, #list details, #list .q, .topic h2, .topic h3, .topic p, .topic li, .topic pre")].find(e => { const r = e.getBoundingClientRect(); return r.height && r.top >= top && !e.closest(".xrow, .hero, .tip"); }); };
+  function set(on) {
+    if (root.classList.contains("xz") === on) return;
+    const at = box ? box.scrollTop : scrollY, a = at > 40 ? anchor() : null, y = a?.getBoundingClientRect().top;
+    root.classList.toggle("xz", on); label(); out.classList.remove("away");
+    if (a) (box || window).scrollBy({ top: a.getBoundingClientRect().top - Math.max(y, on ? 0 : head ? head.getBoundingClientRect().bottom + 12 : 0), behavior: "instant" }); else if (box) box.scrollTop = 0; else if (on || !a) scrollTo({ top: 0, behavior: "instant" });
+    last = box ? box.scrollTop : scrollY;
+    if (on) { const to = box || document.querySelector("main"); if (!to.hasAttribute("tabindex")) to.tabIndex = -1; to.style.outline = "0"; to.focus({ preventScroll: true }); }   // Space and the arrow keys scroll at once
+  }
+  const add = (cls, place) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.innerHTML = icon(false); b.title = "Focus mode: only the content (F)"; b.setAttribute("aria-label", "Focus mode"); b.onclick = () => set(true); place(b); };
+  if (book) out.classList.add("stay");
+  else { add("btn icon xz-in", b => document.getElementById("theme").before(b)); add("xz-in small", b => (head.querySelector(".meters") || head).append(b)); }
+  out.onclick = () => set(!root.classList.contains("xz")); label();
+  let last = 0;
+  addEventListener("scroll", e => {                                                       // out of the way while reading down, back when scrolling up
+    if (e.target !== document && e.target !== box) return; const y = box ? box.scrollTop : scrollY;
+    if (Math.abs(y - last) < 8) return; out.classList.toggle("away", y > last && y > 60); last = y;
+  }, { capture: true, passive: true });
+  addEventListener("keydown", e => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]") || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key.toLowerCase() === "f" && !e.repeat) { e.preventDefault(); set(!root.classList.contains("xz")); }
+    else if (e.key === "Escape") set(false);
+  });
 })();
 </script>
 <!-- extras:end -->
