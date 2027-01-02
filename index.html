@@ -300,7 +300,7 @@
           @media (max-width: 600px) { .an-bar { flex-direction: column; align-items: stretch; } .an-bar button { flex: 1; min-height: 42px; } }`;
         document.head.append(css);
         bar = document.createElement("section"); bar.className = "an-bar"; bar.setAttribute("aria-label", "Analytics choice");
-        bar.innerHTML = `<div><b>Quick question</b><span>Can we track which topics you open? It helps us build better DSA content. Uses Google Analytics and Microsoft Clarity (clicks and scrolling).</span></div>
+        bar.innerHTML = `<div><b>Quick question</b><span>Can we track which topics you open and how long you spend on them? It helps us build better DSA content. Uses Google Analytics and Microsoft Clarity (clicks and scrolling).</span></div>
           <p><button type="button" data-an="no">Nope</button><button type="button" data-an="yes">Okay</button></p>`;
         bar.onclick = e => { const b = e.target.closest("[data-an]"); if (b) choose(b.dataset.an === "yes"); };
         document.body.append(bar);
@@ -980,7 +980,7 @@ refresh();
     return T.find(t => t.id === decodeURIComponent(location.hash.slice(1))) || null;
   }
   const topicSheet = t => build({ title: t.t, gist: md(t.gist), info: `Topic ${t.i + 1} of ${T.length}`, hash: t.id, hue: t.h,
-    html: t.s.map(s => `<div${onlyQuestions(s) ? ' class="qs"' : ""}><h2>${safe(s.h)}</h2>${s.b.map(part).join("")}</div>`).join("") });
+    html: (t.s.some(s => s.b.some(b => b.full)) ? t.s.filter(s => s.b.some(b => b.full)) : t.s).map(s => `<div${onlyQuestions(s) ? ' class="qs"' : ""}><h2>${safe(s.h)}</h2>${s.b.map(part).join("")}</div>`).join("") });
   function sectionSheet(sec) {                                        // a topic of the cheatsheet
     const c = sec.cloneNode(true), title = c.querySelector("h2"), gist = c.querySelector(".spot"), no = title.querySelector("span").textContent;
     title.querySelector("span").remove(); const name = title.textContent.trim();
@@ -1052,7 +1052,7 @@ refresh();
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === "button") e.type = "button"; return e; };
   const svg = d => { const t = document.createElement("template"); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return t.content.firstChild; };
   const TICK = "M5 12.500l4.500 4.500L19 7.500", DOWN = "M6 9l6 6 6-6", SLIDERS = "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5", CLOSE = "M6 6l12 12M18 6L6 18";
-  const NAMES = { interview: "Level", "topic-map": "Show", problems: "Topic", bigo: "Growth", "syntax-table": "Type", "annotation-table": "Group" };
+  const NAMES = { interview: "Level", output: "Topic", code: "Topic", "topic-map": "Show", problems: "Topic", bigo: "Growth", "syntax-table": "Type", "annotation-table": "Group" };
   const MORE = { "Hide patterns": "Guess the pattern before you see it", "Free only": "Leave out LeetCode Premium questions" };
   const phone = matchMedia("(max-width: 720px)");
 
@@ -1183,6 +1183,119 @@ refresh();
     if (e.key.toLowerCase() === "f" && !e.repeat) { e.preventDefault(); set(!root.classList.contains("xz")); }
     else if (e.key === "Escape") set(false);
   });
+})();
+</script>
+<script>
+// What visitors do on this page, for Google Analytics. Follows the analytics choice: nothing is sent before it is allowed or after "no".
+// Never sends typed text, usernames or anything else about the person.
+(() => {
+  const PAGE = {"folder": "dsa-sheet", "kind": "sheet"}, IDLE = 90000, find = s => document.querySelector(s), now = () => performance.now();
+  const chosen = () => { try { return localStorage.getItem("dsa-analytics"); } catch { return null; } };
+  const on = () => typeof window.gtag === "function" && chosen() !== "no";
+  const cut = s => String(s ?? "").replace(/[`*]/g, "").replace(/\s+/g, " ").trim().slice(0, 100);
+  const send = (name, more) => { if (on()) window.gtag("event", name, { guide: PAGE.folder, topic: topic(), ...more }); };
+
+  // ---------- where the visitor is ----------
+  const sections = PAGE.kind === "cheatsheet" ? [...document.querySelectorAll("section.topic")] : [];
+  function topic() {
+    const view = find("#stage")?.dataset.view; if (view) return view;
+    const open = find("li.topic.open"); if (open) return cut(open.dataset.topic || open.querySelector(".label")?.textContent);
+    if (sections.length) { const s = sections.findLast(x => x.getBoundingClientRect().top < innerHeight / 2); return s ? cut(s.querySelector("h2").lastChild.textContent) : "home"; }
+    return PAGE.kind === "sheet" && !find("li.topic") ? "sheet" : "home";
+  }
+  const notTopics = ["home", "sheet", "search"];
+  const video = () => document.activeElement?.tagName === "IFRAME";
+  const doing = () => find("#game")?.open ? "quiz" : find("#cards")?.open ? "flashcards" : video() ? "video" : "read";
+
+  // ---------- time: counted only while the page is visible and in use ----------
+  let used = now(), last = now(), at = { topic: topic(), activity: doing() }, ms = 0, depth = 0;
+  function flush() {
+    const seconds = Math.round(ms / 1000);
+    if (seconds >= 3) send("time_spent", { ...at, seconds, ...(at.activity === "read" ? { depth } : {}) });
+    if (seconds >= 3 || !on()) ms = 0;
+  }
+  const opened = () => { const t = at.topic; if (!notTopics.includes(t)) setTimeout(() => at.topic === t && send("topic_open", { topic: t }), 2000); };   // not for topics only scrolled past
+  function look() {
+    const t = now(), gap = t - last; last = t;
+    if (on() && !document.hidden && t - used < (at.activity === "video" ? 7200000 : IDLE)) ms += Math.min(gap, 2000);
+    const here = { topic: topic(), activity: doing() };
+    if (here.topic !== at.topic || here.activity !== at.activity) {
+      flush(); ms = 0; const moved = here.topic !== at.topic; at = here;
+      if (moved) { depth = 0; opened(); }
+      if (at.activity === "video") send("video_start");
+    } else if (ms >= 300000) flush();                                     // long visits report every five minutes
+    measure(); sets();
+  }
+  function measure() {                                                    // how far down the topic they got, in percent
+    const s = find("#stage"), box = s && s.scrollHeight > s.clientHeight + 4 ? s : document.scrollingElement;
+    if (box.scrollHeight > 0) depth = Math.max(depth, Math.min(100, Math.round((box.scrollTop + box.clientHeight) / box.scrollHeight * 100)));
+  }
+  ["pointerdown", "pointermove", "keydown", "scroll", "touchstart", "wheel"].forEach(e => addEventListener(e, () => { used = now(); }, { capture: true, passive: true }));
+  addEventListener("visibilitychange", () => { look(); if (document.hidden) flush(); }, true);
+  addEventListener("pagehide", () => { look(); flush(); }, true);
+
+  // ---------- progress: each list only grows when the visitor does something ----------
+  const lists = { topic_revised: () => done, question_known: () => known, exercise_solved: () => coded, puzzle_answered: () => Object.keys(picks), problem_solved: () => solved };
+  const read = f => { try { return new Set(f()); } catch { return null; } };          // a page has only some of these
+  const old = Object.fromEntries(Object.entries(lists).map(([k, f]) => [k, read(f)]));
+  function sets(tapped) {
+    for (const k in lists) {
+      if (!old[k]) continue;
+      const is = read(lists[k]), fresh = [...is].filter(x => !old[k].has(x)); old[k] = is;
+      if (!fresh.length) continue;
+      if (k === "problem_solved" && !tapped) send("progress_sync", { count: fresh.length });     // from LeetCode sync or an import
+      else send(k, { item: cut((k === "problem_solved" && document.querySelector(`.row[data-n="${fresh[0]}"] a`)?.textContent) || fresh[0]) });
+    }
+  }
+
+  // ---------- quiz and flashcards ----------
+  let quiz = null, cards = null;
+  const round = () => { try { return G; } catch { return null; } }, deck = () => { try { return C; } catch { return null; } };
+  const which = it => { try { return T[it.ti].id; } catch { return cut(it.topic); } };
+  const picked = s => { const v = find(s)?.value; if (!v || v === "-1") return "all"; try { return T[+v].id; } catch { return cut(v); } };      // the topic chosen for the round
+  function endQuiz() { if (quiz && !quiz.over && quiz.n) send("quiz_quit", { topic: quiz.t, answered: quiz.n, score: quiz.g.score }); quiz = null; }
+  function endCards() { if (cards && !cards.over && cards.c.known) send("flashcards_quit", { topic: cards.t, count: cards.c.known, total: cards.c.total }); cards = null; }
+  function games() {
+    const g = round(), c = deck();
+    if (find("#game")?.open && g) {
+      if (!quiz || quiz.g !== g) { endQuiz(); quiz = { g, n: 0, t: picked("#g-topic") }; send("quiz_start", { topic: quiz.t, total: g.list.length }); }
+      const opts = find("#game .g-opts");
+      if (opts && opts.querySelector(".right") && quiz.opts !== opts) {
+        quiz.opts = opts; const it = g.list[quiz.n++], ok = !opts.querySelector(".wrong");
+        send("quiz_answer", { topic: which(it), result: ok ? "right" : "wrong", item: cut(it.cue) });
+      }
+      if (!quiz.over && find("#game .g-end")) { quiz.over = true; send("quiz_complete", { topic: quiz.t, score: g.score, total: g.list.length, percent: Math.round(g.score / g.list.length * 100) }); }
+    } else endQuiz();
+    if (find("#cards")?.open && c) {
+      if (!cards || cards.c !== c) { endCards(); cards = { c, t: picked("#c-topic") }; send("flashcards_start", { topic: cards.t, total: c.total }); }
+      if (!cards.over && c.total && find("#cards .g-end")) { cards.over = true; send("flashcards_complete", { topic: cards.t, total: c.total }); }
+    } else endCards();
+  }
+
+  // ---------- taps ----------
+  const TOOLS = [["#recall, #quiz, #t-hide", "hide_answers"], [".xz-in, .xz-out", "focus_mode"], ["#theme", "theme"], [".x-print", "print"], [".x-install", "install"], ["#x-all", "save_offline"],
+    [".x-report", "report_mistake"], ["#sync, #sync-top, #u-go", "leetcode_sync"], ["#pick", "pick_question"], [".star", "star_question"], ["figure.code figcaption button, .acts .btn.primary", "copy_code"],
+    [".filter button, .filters button, .xf-seg button, [data-show]", "filter"]];
+  const after = () => { sets(true); games(); look(); };
+  document.addEventListener("click", e => {
+    const t = e.target.closest ? e.target : null; if (!t) return;
+    const share = t.closest("[data-share]"), book = t.closest(".book a"), ask = t.closest("summary"), hit = t.closest(".hit");
+    if (share) send("share", { item: share.dataset.share.replace("/", "") });
+    else if (book) send("guide_open", { item: book.getAttribute("href").split("/")[1] });
+    else if (hit) send("search_result_open");
+    else if (ask && !ask.parentElement.open) ask.closest(".qa") ? send("question_open", { item: cut((ask.querySelector("span") || ask).textContent) }) : send("section_open", { item: cut(ask.textContent.replace(/\d+\s*\/\s*\d+/g, "")) });
+    else { const tool = e.isTrusted && !t.closest("#game, #cards") && TOOLS.find(([s]) => t.closest(s)); if (tool) send("tool_use", { item: tool[1] }); }
+    setTimeout(after);
+  }, true);
+  document.addEventListener("change", () => setTimeout(after), true);
+  document.addEventListener("keyup", () => setTimeout(after), true);
+  document.addEventListener("pointerup", () => setTimeout(after, 300), true);          // a swiped card
+  document.addEventListener("close", () => setTimeout(after), true);
+  let typing; find("#q")?.addEventListener("input", e => {                // only that a search happened and how much it found, never the words
+    clearTimeout(typing); if (e.target.value.trim()) typing = setTimeout(() => { const n = document.querySelectorAll(".hit").length; send("site_search", find("#stage")?.dataset.view ? { result: n ? "found" : "nothing" } : {}); }, 1500);
+  });
+  setInterval(look, 1000);
+  opened();
 })();
 </script>
 <!-- extras:end -->
